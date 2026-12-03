@@ -127,6 +127,7 @@ class CastConnectionIntegrationTest {
                 assertEquals(7, cast.status?.mediaSessionId)
                 val load = CompletableFuture.runAsync { cast.load("http://127.0.0.1/example", "Example") }
                 val request = receiver.take("LOAD")
+                assertEquals("session-4", JsonScan.stringField(request.payload, "sessionId"))
                 val id = JsonScan.longField(request.payload, "requestId")
                 receiver.send(
                     "foreign",
@@ -144,6 +145,7 @@ class CastConnectionIntegrationTest {
 
                 val pause = CompletableFuture.runAsync { cast.control("pause") }
                 val control = receiver.take("PAUSE")
+                assertEquals("session-4", JsonScan.stringField(control.payload, "sessionId"))
                 assertEquals(8, JsonScan.longField(control.payload, "mediaSessionId"))
                 receiver.reply(control, """{"type":"INVALID_PLAYER_STATE"}""")
                 assertFailsWith<ExecutionException> { pause.get(4, TimeUnit.SECONDS) }
@@ -207,6 +209,7 @@ class CastConnectionIntegrationTest {
                 val launch = receiver.take("LAUNCH")
                 receiver.reply(launch, RECEIVER_STATUS)
                 val media = receiver.take("LOAD")
+                assertEquals("session-4", JsonScan.stringField(media.payload, "sessionId"))
                 receiver.reply(media, mediaStatus(7))
                 load.get(4, TimeUnit.SECONDS)
                 assertEquals(7, cast.status?.mediaSessionId)
@@ -228,7 +231,8 @@ class CastConnectionIntegrationTest {
         private const val CONNECTION = "urn:x-cast:com.google.cast.tp.connection"
         private const val HEARTBEAT = "urn:x-cast:com.google.cast.tp.heartbeat"
         private const val RECEIVER_STATUS =
-            """{"type":"RECEIVER_STATUS","status":{"applications":[{"appId":"CC1AD845","transportId":"web-4"}]}}"""
+            """{"type":"RECEIVER_STATUS","status":{"applications":[""" +
+                """{"appId":"CC1AD845","transportId":"web-4","sessionId":"session-4"}]}}"""
 
         private fun mediaStatus(id: Int) =
             """{"type":"MEDIA_STATUS","status":[{"mediaSessionId":$id,"playerState":"PLAYING","currentTime":1}]}"""

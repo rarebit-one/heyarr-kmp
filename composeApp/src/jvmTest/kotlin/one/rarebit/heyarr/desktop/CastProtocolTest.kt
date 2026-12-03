@@ -57,7 +57,7 @@ class CastProtocolTest {
     fun receiverAndMediaStatusParsingKeepsSessionIdentity() {
         val receiver = """{"type":"RECEIVER_STATUS","status":{"applications":[""" +
             """{"appId":"CC1AD845","transportId":"web-4"}]}}"""
-        assertEquals("CC1AD845" to "web-4", CastConnection.application(receiver))
+        assertEquals("web-4", CastConnection.application(receiver)?.transportId)
         val first = CastConnection.parseStatus(
             """{"type":"MEDIA_STATUS","status":[{"mediaSessionId":91,"playerState":"PLAYING",""" +
                 """"currentTime":5.5,"media":{"duration":120,"metadata":{"title":"Example"}}}]}""",

@@ -15,6 +15,8 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
+internal data class ReceiverApp(val transportId: String, val sessionId: String?)
+
 internal data class CastStatus(
     val state: String,
     val position: Double,
@@ -53,7 +55,8 @@ internal class CastConnection(private val device: CastDevice) : CastChannel {
 
     @Volatile private var running = true
 
-    @Volatile private var transportId: String? = null
+    @Volatile private var receiverApp: ReceiverApp? = null
+    private val transportId get() = receiverApp?.transportId
 
     @Volatile private var lastPong = System.nanoTime()
 
@@ -75,8 +78,7 @@ internal class CastConnection(private val device: CastDevice) : CastChannel {
         runCatching {
             send(CONNECTION, RECEIVER, mapOf("type" to "CONNECT"))
             val reply = request(RECEIVER_NS, RECEIVER, mapOf("type" to "GET_STATUS"))
-            val app = application(reply)
-            transportId = if (app?.first == DEFAULT_RECEIVER) app.second else null
+            receiverApp = application(reply)
             if (transportId != null) {
                 send(CONNECTION, requireNotNull(transportId), mapOf("type" to "CONNECT"))
                 request(MEDIA, requireNotNull(transportId), mapOf("type" to "GET_STATUS"))
@@ -87,7 +89,7 @@ internal class CastConnection(private val device: CastDevice) : CastChannel {
     override fun load(url: String, title: String, autoplay: Boolean, start: Double) {
         if (transportId == null) {
             val launched = request(RECEIVER_NS, RECEIVER, mapOf("type" to "LAUNCH", "appId" to DEFAULT_RECEIVER))
-            transportId = application(launched)?.takeIf { it.first == DEFAULT_RECEIVER }?.second
+            receiverApp = application(launched)
                 ?: error("Cast receiver did not launch the media application")
             send(CONNECTION, requireNotNull(transportId), mapOf("type" to "CONNECT"))
         }
@@ -127,8 +129,7 @@ internal class CastConnection(private val device: CastDevice) : CastChannel {
 
     override fun refresh(): CastStatus? {
         if (transportId == null) {
-            val app = application(request(RECEIVER_NS, RECEIVER, mapOf("type" to "GET_STATUS")))
-            transportId = if (app?.first == DEFAULT_RECEIVER) app.second else null
+            receiverApp = application(request(RECEIVER_NS, RECEIVER, mapOf("type" to "GET_STATUS")))
             if (transportId != null) send(CONNECTION, requireNotNull(transportId), mapOf("type" to "CONNECT"))
         }
         if (transportId != null) request(MEDIA, requireNotNull(transportId), mapOf("type" to "GET_STATUS"))
@@ -141,7 +142,9 @@ internal class CastConnection(private val device: CastDevice) : CastChannel {
         val pending = CompletableFuture<String>()
         requests[id] = Pending(namespace, destination, pending)
         try {
-            send(namespace, destination, values + ("requestId" to id))
+            val payload = (values + ("requestId" to id)).toMutableMap()
+            if (namespace == MEDIA) receiverApp?.sessionId?.let { payload["sessionId"] = it }
+            send(namespace, destination, payload)
             return pending.get(REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS).also {
                 requireResponse(it, if (namespace == RECEIVER_NS) "RECEIVER_STATUS" else "MEDIA_STATUS")
             }
@@ -252,12 +255,12 @@ internal class CastConnection(private val device: CastDevice) : CastChannel {
             )
         }
 
-        internal fun application(body: String): Pair<String, String>? = JsonScan.objectAt(body, "status")
-            ?.let { JsonScan.objectsOf(it, listOf("applications")).firstOrNull() }
+        internal fun application(body: String): ReceiverApp? = JsonScan.objectAt(body, "status")
+            ?.let { JsonScan.objectsOf(it, listOf("applications")) }
+            ?.firstOrNull { JsonScan.stringField(it, "appId") == DEFAULT_RECEIVER }
             ?.let { app ->
-                val id = JsonScan.stringField(app, "appId")
-                val transport = JsonScan.stringField(app, "transportId")
-                if (id == null || transport == null) null else id to transport
+                val transport = JsonScan.stringField(app, "transportId") ?: return@let null
+                ReceiverApp(transport, JsonScan.stringField(app, "sessionId"))
             }
 
         internal fun parseStatus(body: String): CastStatus? {
