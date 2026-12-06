@@ -346,8 +346,6 @@
     <ID>MagicNumber:HomeScreen.kt$24</ID>
     <ID>MagicNumber:HomeScreen.kt$40</ID>
     <ID>MagicNumber:HomeScreen.kt$6</ID>
-    <ID>MagicNumber:JdkHttpTransport.kt$JdkHttpTransport$15</ID>
-    <ID>MagicNumber:JdkHttpTransport.kt$JdkHttpTransport$30</ID>
     <ID>MagicNumber:LibSecretBackend.kt$SecretSchema$32</ID>
     <ID>MagicNumber:Libmpv.kt$MpvRenderer$2000</ID>
     <ID>MagicNumber:Libmpv.kt$MpvRenderer$250</ID>
@@ -569,7 +567,6 @@
     <ID>WildcardImport:ArtworkLoader.kt$import one.rarebit.heyarr.core.state.*</ID>
     <ID>WildcardImport:FeedsClient.kt$import one.rarebit.heyarr.core.feeds.*</ID>
     <ID>WildcardImport:HeyarrApi.kt$import one.rarebit.heyarr.core.heyarr.*</ID>
-    <ID>WildcardImport:JdkHttpTransport.kt$import one.rarebit.heyarr.core.net.*</ID>
     <ID>WildcardImport:MovieArtworkTest.kt$import kotlin.test.*</ID>
     <ID>WildcardImport:PlaybackSession.kt$import one.rarebit.heyarr.core.state.*</ID>
     <ID>WildcardImport:RecentSearches.kt$import one.rarebit.heyarr.core.state.*</ID>

@@ -45,7 +45,6 @@ import kotlinx.coroutines.launch
 import one.rarebit.heyarr.core.discovery.MdnsResolver
 import one.rarebit.heyarr.core.discovery.NoMdnsResolver
 import one.rarebit.heyarr.core.heyarr.QualityProfile
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.core.playback.Copies
 import one.rarebit.heyarr.core.state.Toast
 import one.rarebit.heyarr.core.theme.MediaType
@@ -114,6 +113,7 @@ import one.rarebit.heyarr.ui.theme.MediaThemes
 import one.rarebit.heyarr.ui.theme.Palette
 import one.rarebit.heyarr.ui.theme.Tokens
 import one.rarebit.heyarr.ui.theme.derive
+import one.rarebit.spaces.core.net.HttpTransport
 
 /** A pending Want: either an existing work by id, or a title the library has never seen. */
 data class WantRequest(

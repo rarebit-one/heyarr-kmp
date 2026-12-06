@@ -1,6 +1,5 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.heyarr.CandidateJson
 import one.rarebit.heyarr.core.heyarr.DesiredItemJson
 import one.rarebit.heyarr.core.heyarr.QualityProfileJson
@@ -17,6 +16,7 @@ import one.rarebit.heyarr.mobile.heyarr.HeyarrApi
 import one.rarebit.heyarr.mobile.heyarr.McpResult
 import one.rarebit.heyarr.mobile.preview.FakeHeyarrTransport
 import one.rarebit.heyarr.mobile.preview.Fixtures
+import one.rarebit.spaces.core.auth.Credential
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

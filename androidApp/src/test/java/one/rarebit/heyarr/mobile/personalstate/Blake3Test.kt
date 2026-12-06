@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.mobile.personalstate
 
-import one.rarebit.heyarr.core.crypto.Blake3
+import one.rarebit.spaces.core.crypto.Blake3
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

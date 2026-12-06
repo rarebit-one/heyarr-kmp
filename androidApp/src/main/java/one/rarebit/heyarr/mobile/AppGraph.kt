@@ -8,7 +8,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import one.rarebit.heyarr.core.discovery.MdnsResolver
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.core.playback.PlayerRestore
 import one.rarebit.heyarr.core.playback.ResumePoint
 import one.rarebit.heyarr.core.playback.ResumeRecorder
@@ -36,6 +35,7 @@ import one.rarebit.heyarr.mobile.settings.PrefsSettingsStore
 import one.rarebit.heyarr.mobile.settings.SettingsStore
 import one.rarebit.heyarr.mobile.state.PhoneExternalMetadata
 import one.rarebit.heyarr.mobile.state.RecentSearches
+import one.rarebit.spaces.core.net.HttpTransport
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit

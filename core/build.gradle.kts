@@ -4,8 +4,6 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    // Published with :vault-client, whose API exposes it (root build.gradle.kts).
-    `maven-publish`
 }
 
 // Register the android target only when an SDK is actually available (CI, or a dev box
@@ -76,26 +74,17 @@ kotlin {
                 // The shared SearchController (state/) exposes its state as a StateFlow and
                 // takes the app's CoroutineScope, so coroutines are part of :core's API.
                 api(libs.kotlinx.coroutines.core)
-                // Gate B: the shared device-auth brain. voidbind-client's device-credential
-                // domain (DeviceCredential, DeviceAuthPolicy, DevicePairing, WebLoginClient …)
-                // lives in voidbind's OWN commonMain, so :core consumes it in common code;
-                // the platform `DeviceKeyStore` actuals ship in voidbind's jvm/android
-                // variants and resolve per target. This puts voidbind on :core's classpath,
-                // so :composeApp (desktop) now pulls it transitively too → desktop CI needs a
-                // read:packages token (see .github/workflows/desktop.yml).
-                implementation(libs.void.which.binds.client)
+                // The wire layer both apps share with mnemosyne-kmp, from rarebit-one/spaces-kmp:
+                // HttpTransport, JsonScan / JsonWrite, Credential and Blake3 (package
+                // one.rarebit.spaces.core.*). Every parser and model here is written against it,
+                // and it appears in this module's API, so consumers get it with :core.
+                api(libs.spaces.core)
             }
         }
         val commonTest by getting {
             dependencies {
                 implementation(kotlin("test"))
                 implementation(libs.kotlinx.coroutines.test)
-                // voidbind's crypto (used by the vault codec tests) needs a registered
-                // cryptography-kotlin provider at RUNTIME. voidbind-client declares the
-                // provider as `implementation`, and :composeApp adds it for the app — but
-                // :core's own tests must bring it themselves or every encrypt/decrypt
-                // throws at runtime with no compile error.
-                implementation(libs.cryptography.provider.optimal)
             }
         }
     }
@@ -107,7 +96,7 @@ kotlin {
 // another module.
 tasks.named<Test>("jvmTest") {
     inputs.files(
-        listOf("core", "ui", "vault-client", "composeApp", "androidApp").map { module ->
+        listOf("core", "ui", "composeApp", "androidApp").map { module ->
             rootProject.fileTree(rootDir.resolve("$module/src")) {
                 include("**/*.kt")
                 exclude("*[Tt]est*/**")

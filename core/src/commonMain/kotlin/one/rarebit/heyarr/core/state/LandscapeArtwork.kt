@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.core.state
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 import kotlin.math.abs
 
 /** Select real backgrounds, never banners or portrait posters stretched into a wide frame. */

@@ -5,7 +5,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.theme.MediaType
 import one.rarebit.heyarr.desktop.open.BlobDownloader
 import one.rarebit.heyarr.desktop.open.DownloadResult
@@ -24,6 +23,7 @@ import one.rarebit.heyarr.ui.theme.ActivePalette
 import one.rarebit.heyarr.ui.theme.Appearance
 import one.rarebit.heyarr.ui.theme.Palette
 import one.rarebit.heyarr.ui.theme.derive
+import one.rarebit.spaces.core.auth.Credential
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 

@@ -2,7 +2,7 @@ package one.rarebit.heyarr.core.heyarr
 
 import one.rarebit.heyarr.core.mcp.Reason
 import one.rarebit.heyarr.core.mcp.ReasonJson
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * The few REST reads the desktop makes beside the MCP tools, because no tool covers

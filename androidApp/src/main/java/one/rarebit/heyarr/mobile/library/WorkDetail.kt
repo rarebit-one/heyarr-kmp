@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.mobile.library
 
 import one.rarebit.heyarr.core.library.Bytes
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.core.playback.CopyFile
 import one.rarebit.heyarr.mobile.net.Timestamps
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * One file of a work — heyarr-core `Asset` (`GET /api/v1/assets`, `/assets/{id}`),

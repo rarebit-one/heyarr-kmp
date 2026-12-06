@@ -40,16 +40,18 @@ dependencyResolutionManagement {
                     ?: providers.gradleProperty("gpr.key").orNull // allthing-android's spelling
                     ?: System.getenv("GITHUB_TOKEN")
             }
-            content { includeGroup("one.rarebit.voidwhichbinds") }
+            content {
+                includeGroup("one.rarebit.voidwhichbinds")
+                // spaces-kmp: the wire layer (one.rarebit.spaces:core) and the trusted space client
+                // (one.rarebit.spaces:vault-client) both apps share, published from rarebit-one/spaces-kmp.
+                includeGroup("one.rarebit.spaces")
+            }
         }
     }
 }
 
 include(":core")
 include(":ui")
-// The trusted vault client, published to GitHub Packages as one.rarebit.heyarr:vault-client
-// (with :core, which it exposes) for other first-party clients. See vault-client/build.gradle.kts.
-include(":vault-client")
 include(":composeApp")
 
 // :androidApp (heyarr-mobile) applies `com.android.application`, which — unlike the

@@ -1,8 +1,8 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.core.net.HttpResponse
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.mobile.device.MembershipClient
+import one.rarebit.spaces.core.net.HttpResponse
+import one.rarebit.spaces.core.net.HttpTransport
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows

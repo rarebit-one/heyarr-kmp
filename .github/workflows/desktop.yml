@@ -11,7 +11,6 @@ on:
       - "deploy/**"
       - "scripts/**"
       - "core/**"
-      - "vault-client/**"
       - "ui/**"
       - "build.gradle.kts"
       - "settings.gradle.kts"
@@ -81,11 +80,10 @@ jobs:
       - name: Lint (ktlint + detekt)
         run: >-
           ./gradlew :ktlintCheck :core:ktlintCheck :core:detekt :ui:ktlintCheck :ui:detekt
-          :vault-client:ktlintCheck :vault-client:detekt
           :composeApp:ktlintCheck :composeApp:detekt --no-daemon --stacktrace
 
       - name: Build + JVM unit tests
-        run: ./gradlew :core:build :ui:build :vault-client:build :composeApp:build --no-daemon --stacktrace
+        run: ./gradlew :core:build :ui:build :composeApp:build --no-daemon --stacktrace
 
       - name: Screenshots (off-screen, fixture data)
         run: ./gradlew :composeApp:screenshots --no-daemon

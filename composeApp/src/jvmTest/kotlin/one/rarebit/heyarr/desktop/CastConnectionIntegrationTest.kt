@@ -1,11 +1,11 @@
 package one.rarebit.heyarr.desktop
 
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.desktop.cast.CastConnection
 import one.rarebit.heyarr.desktop.cast.CastDevice
 import one.rarebit.heyarr.desktop.cast.CastFrame
 import one.rarebit.heyarr.desktop.cast.CastWire
 import one.rarebit.heyarr.desktop.cast.SessionSighting
+import one.rarebit.spaces.core.net.JsonScan
 import java.io.DataOutputStream
 import java.net.InetAddress
 import java.nio.file.Files

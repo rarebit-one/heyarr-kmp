@@ -17,6 +17,11 @@ compose-multiplatform = "1.12.2"
 # version for every module: :core puts it on each consumer's runtime classpath anyway, so a lower pin in a
 # module only compiles against an API the app does not run with.
 void-which-binds-client = "0.12.0"
+# rarebit-one/spaces-kmp (GitHub Packages): the wire layer (HttpTransport + JdkHttpTransport,
+# JsonScan / JsonWrite, Credential, Blake3) and the trusted space client (SpaceOpen, SpaceKeyring,
+# SnapshotEnvelope, PersonalStateId, VaultSpaceClient) this repo published as
+# one.rarebit.heyarr:{core,vault-client} up to 0.4.1. Shared with mnemosyne-kmp.
+spaces = "0.1.0"
 cryptography = "0.6.0"
 coroutines = "1.11.0"
 serialization = "1.13.0"
@@ -44,6 +49,8 @@ detektKotlin = "2.0.21"
 
 [libraries]
 void-which-binds-client = { module = "one.rarebit.voidwhichbinds:void-which-binds-client", version.ref = "void-which-binds-client" }
+spaces-core = { module = "one.rarebit.spaces:core", version.ref = "spaces" }
+spaces-vault-client = { module = "one.rarebit.spaces:vault-client", version.ref = "spaces" }
 cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography" }
 cryptography-provider-optimal = { module = "dev.whyoleg.cryptography:cryptography-provider-optimal", version.ref = "cryptography" }
 

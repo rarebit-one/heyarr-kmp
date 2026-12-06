@@ -15,7 +15,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.mobile.heyarr.HeyarrApi
 import one.rarebit.heyarr.mobile.nav.Route
 import one.rarebit.heyarr.mobile.preview.FakeHeyarrTransport
@@ -28,6 +27,7 @@ import one.rarebit.heyarr.mobile.theme.HeyarrTheme
 import one.rarebit.heyarr.mobile.ui.screens.DetailPlayback
 import one.rarebit.heyarr.mobile.ui.screens.DetailScreen
 import one.rarebit.heyarr.mobile.ui.screens.DetailState
+import one.rarebit.spaces.core.auth.Credential
 import org.junit.After
 import org.junit.Assert.assertNotNull
 import org.junit.Rule

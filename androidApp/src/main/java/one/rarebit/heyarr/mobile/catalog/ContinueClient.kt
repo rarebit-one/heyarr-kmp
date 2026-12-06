@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.mobile.catalog
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpTransport
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.core.playback.clockLabel
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * One card of the continue rail (heyarr-core ADR-0075 `ContinueEntry`): the newest

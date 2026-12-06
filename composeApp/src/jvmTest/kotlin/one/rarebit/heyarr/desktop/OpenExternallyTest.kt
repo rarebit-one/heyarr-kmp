@@ -1,6 +1,5 @@
 package one.rarebit.heyarr.desktop
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.desktop.open.BlobDownloader
 import one.rarebit.heyarr.desktop.open.DownloadResult
 import one.rarebit.heyarr.desktop.open.ExternalOpener
@@ -8,6 +7,7 @@ import one.rarebit.heyarr.desktop.open.MediaExt
 import one.rarebit.heyarr.desktop.open.OpenExternally
 import one.rarebit.heyarr.desktop.open.OpenResult
 import one.rarebit.heyarr.desktop.open.XdgOpen
+import one.rarebit.spaces.core.auth.Credential
 import java.io.File
 import java.io.IOException
 import kotlin.test.Test

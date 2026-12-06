@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.mobile.library
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.mobile.catalog.WorksPage
 import one.rarebit.heyarr.mobile.net.Timestamps
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
 import java.net.URLEncoder
 
 /**

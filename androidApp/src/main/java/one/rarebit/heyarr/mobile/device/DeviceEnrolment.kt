@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.mobile.login.LoginUiState
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.DeviceIdentity
 import one.rarebit.voidwhichbinds.Membership
 import one.rarebit.voidwhichbinds.MembershipOp

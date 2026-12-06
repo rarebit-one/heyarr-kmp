@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.mobile.net
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpResponse
-import one.rarebit.heyarr.core.net.HttpTransport
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpResponse
+import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.auth.DeviceAuthPolicy
 import one.rarebit.voidwhichbinds.auth.DeviceCredential
 

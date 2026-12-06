@@ -1,8 +1,8 @@
 package one.rarebit.heyarr.mobile.playback
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.mobile.library.WorkAsset
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
 
 /**
  * The playback / blob-stream seam. heyarr serves content two ways (mobile-client

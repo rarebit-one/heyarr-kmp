@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.mobile.playback.PlaybackDiagnostics
 import one.rarebit.heyarr.mobile.playback.PlaybackDiagnostics.TrackGroup
 import one.rarebit.heyarr.mobile.playback.PlaybackTarget
+import one.rarebit.spaces.core.auth.Credential
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

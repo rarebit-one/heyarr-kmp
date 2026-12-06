@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.core.feeds
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * A followed source — heyarr-core `FollowedSourceView` from `GET /api/v1/followed-sources`

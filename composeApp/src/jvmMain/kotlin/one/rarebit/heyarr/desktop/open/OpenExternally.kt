@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.desktop.open
 
-import one.rarebit.heyarr.core.auth.Credential
+import one.rarebit.spaces.core.auth.Credential
 
 /**
  * The download-then-open flow for books and archived articles: fetch the authenticated

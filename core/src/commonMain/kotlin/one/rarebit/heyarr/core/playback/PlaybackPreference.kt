@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.core.playback
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * The person's preferred playback quality (heyarr-core#887): a [QualityPreference] and an

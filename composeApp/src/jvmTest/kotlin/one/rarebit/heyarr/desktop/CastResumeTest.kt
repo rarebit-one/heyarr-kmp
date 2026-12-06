@@ -1,8 +1,5 @@
 package one.rarebit.heyarr.desktop
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpResponse
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.desktop.cast.CastDevice
 import one.rarebit.heyarr.desktop.cast.CastManager
 import one.rarebit.heyarr.desktop.cast.CastRecovery
@@ -10,6 +7,9 @@ import one.rarebit.heyarr.desktop.cast.CastStatus
 import one.rarebit.heyarr.desktop.cast.SessionSighting
 import one.rarebit.heyarr.desktop.heyarr.HeyarrApi
 import one.rarebit.heyarr.desktop.power.SleepInhibitor
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpResponse
+import one.rarebit.spaces.core.net.HttpTransport
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.ServerSocket

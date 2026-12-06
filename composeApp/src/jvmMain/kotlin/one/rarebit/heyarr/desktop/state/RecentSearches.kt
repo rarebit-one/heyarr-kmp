@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.desktop.state
 
-import one.rarebit.heyarr.core.mcp.JsonWrite
-import one.rarebit.heyarr.core.net.JsonArrays
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.core.state.*
+import one.rarebit.spaces.core.net.JsonArrays
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 import java.io.File
 
 /**

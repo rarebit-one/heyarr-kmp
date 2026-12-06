@@ -1,8 +1,8 @@
 package one.rarebit.heyarr.desktop.library
 
 import one.rarebit.heyarr.core.library.Bytes
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.core.theme.MediaType
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * The one playable file a work-detail read hands back — heyarr-core `PrimaryAssetRef`

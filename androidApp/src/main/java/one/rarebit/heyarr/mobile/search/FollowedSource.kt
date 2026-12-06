@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.mobile.search
 
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.mobile.net.Timestamps
+import one.rarebit.spaces.core.net.JsonScan
 import one.rarebit.heyarr.core.feeds.FollowedSource as FeedSource
 
 /**

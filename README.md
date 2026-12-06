@@ -5,13 +5,18 @@ The **Kotlin Multiplatform monorepo** for heyarr's first-party clients. heyarr i
 
 | Module | What it is | Targets |
 |--------|------------|---------|
-| **`:core`** | The shared, pure-Kotlin client layer: the hand-rolled JSON codec (`JsonScan` / `JsonWrite`), the `HttpTransport` seam, the MCP client + models, REST/telemetry models, `Credential` (guest / bearer / voidbind `Device`), library-status and search-grouping derivation, the `MediaType` enum, BLAKE3. **No Compose, no platform APIs in `commonMain`.** | JVM; Android when an SDK is present |
+| **`:core`** | The shared, pure-Kotlin heyarr client layer: the MCP client + models, REST/telemetry models, library-status and search-grouping derivation, the `MediaType` enum. Built on spaces-kmp's wire layer (below), which it exposes as `api`. **No Compose, no platform APIs in `commonMain`.** | JVM; Android when an SDK is present |
 | **`:ui`** | The shared Compose design layer: `Tokens`, the media → accent table (`MediaThemes`) the self-hosted fonts (`HeyarrFonts`, shipped once as Compose resources), `HeyarrTheme` + `MediaScope`, and the stateless components both apps draw (buttons, chips, states, toasts, `DataTable`, rule lists), plus shared glyphs. Exposes `:core` as `api`. | JVM; Android when an SDK is present |
-| **`:vault-client`** | The trusted space plumbing, **published** to GitHub Packages as `one.rarebit.heyarr:vault-client` for other first-party clients: opening a space over its key history (`SpaceOpen`, `SpaceKeyring`), the snapshot envelope, personal-state ids and the space client. Since 0.4.0 the vault codec (drive CRDT, frame codec, blob store, `hv1:` vault refs) lives in `rarebit-one/mnemosyne-kmp`'s `:vault-codec`. Decrypts only on the device. Exposes `:core` as `api`. See "Publishing the client libraries" below. | JVM; Android when an SDK is present |
 | **`:composeApp`** | The **desktop** client (Compose Multiplatform, JVM): Linux x64 **and** aarch64, with macOS/Windows for free via the JVM. Also ships the headless vault-sync daemon ([docs/vault-sync-daemon.md](docs/vault-sync-daemon.md)). | JVM |
 | **`:androidApp`** | The **Android** client (Compose, Media3/ExoPlayer, Readium), with voidbind QR login and device enrolment. See [androidApp/README.md](androidApp/README.md). | Android (minSdk 33) |
 
-Both apps depend on `:core`, `:ui` and `:vault-client`. `:androidApp` still carries some code that has not
+Both apps also depend on [spaces-kmp](https://github.com/rarebit-one/spaces-kmp), the library they
+share with Mnemosyne's clients: `one.rarebit.spaces:core` (the `HttpTransport` seam and
+`JdkHttpTransport`, the hand-rolled JSON codec `JsonScan` / `JsonWrite`, `Credential`, BLAKE3) and
+`one.rarebit.spaces:vault-client` (opening a space over its key history, the snapshot envelope,
+personal-state ids and the space client). Both used to live here as `:core` / `:vault-client`.
+
+Both apps depend on `:core` and `:ui`. `:androidApp` still carries some code that has not
 converged into the shared modules yet (its own `HeyarrApi`, JSON readers and screens).
 New shared logic belongs in `:core` (or `:ui` if it is Compose-typed), not in either app.
 
@@ -45,27 +50,16 @@ host, runs the command there, and syncs reports and screenshots back.
 
 | Workflow | Runs | Triggered by |
 |----------|------|--------------|
-| `desktop.yml` | `:core:build :ui:build :vault-client:build :composeApp:build`, the vault-sync uber JAR, screenshots | PRs + `main`, path-filtered |
-| `android.yml` | `:androidApp:testDebugUnitTest :vault-client:testAndroidHostTest :androidApp:assembleDebug` | PRs + `main`, path-filtered |
+| `desktop.yml` | `:core:build :ui:build :composeApp:build`, the vault-sync uber JAR, screenshots | PRs + `main`, path-filtered |
+| `android.yml` | `:androidApp:testDebugUnitTest :androidApp:assembleDebug` | PRs + `main`, path-filtered |
 | `instrumented.yml` | an on-device Compose smoke test on an emulator | PRs + `main`, path-filtered |
 | `android-release.yml` | signed Android APK and, on stable tags, Linux x86-64 DEB and RPM installers | `v*` tags |
-| `publish.yml` | publishes `one.rarebit.heyarr:{core,vault-client}` to GitHub Packages | `lib-v*` tags |
 
-### Publishing the client libraries
+### Client libraries
 
-`:vault-client`, and the `:core` its API exposes, publish to this repo's GitHub Packages
-registry at one version, `publishedLibraryVersion` in the root `build.gradle.kts`. To cut one:
-bump that line (and its changelog comment) in a PR, merge it, then tag the merge commit
-`lib-v<version>` and push the tag. `publish.yml` refuses a tag that does not match the
-version, re-runs the libraries' JVM and Android tests, and publishes. Library tags never use
-the bare `v*` prefix, which cuts an app release.
-
-A consumer resolves it like `void-which-binds-client` (a `read:packages` token), from
-`https://maven.pkg.github.com/rarebit-one/*` with `includeGroup("one.rarebit.heyarr")`, and
-declares `one.rarebit.heyarr:vault-client:<version>` in `commonMain`. It also needs
-`void-which-binds-client` resolvable (`one.rarebit.voidwhichbinds`), a cryptography-kotlin
-provider at runtime (`dev.whyoleg.cryptography:cryptography-provider-optimal`), and an
-Android `minSdk` of at least 33.
+This repo no longer publishes libraries. `one.rarebit.heyarr:{core,vault-client}` (last `lib-v0.4.1`)
+were superseded by spaces-kmp's `one.rarebit.spaces:{core,vault-client}`; a consumer takes those
+instead, as this repo now does (`gradle/libs.versions.toml`, `spaces`).
 
 ## Toolchain
 
@@ -74,7 +68,7 @@ Android `minSdk` of at least 33.
 | Kotlin | 2.4.21 (matches the org; the published libraries require kotlin-stdlib 2.4.21) |
 | Gradle | 9.9 |
 | JDK | 21 (Temurin) |
-| AGP | 9.5.1 (built-in Kotlin; Android-KMP library plugin for `:core` / `:ui` / `:vault-client`; compileSdk 37, targetSdk 35, minSdk 33) |
+| AGP | 9.5.1 (built-in Kotlin; Android-KMP library plugin for `:core` / `:ui`; compileSdk 37, targetSdk 35, minSdk 33) |
 | Compose Multiplatform | 1.12.2 (desktop, `:ui`) |
 | Compose compiler | bundled with Kotlin (`org.jetbrains.kotlin.plugin.compose`) |
 | void-which-binds-client | 0.12.0 (GitHub Packages, private; gen2-only, ADR-0022; canonical key renderings, void-which-binds-go #116) |
@@ -311,9 +305,9 @@ metadata provider for TV series to add, even when local results already exist.
 
 ## Licence
 
-Copyright (C) 2026 Rarebit One. The client libraries in `core/` and `vault-client/`
-(published as `one.rarebit.heyarr:core` and `one.rarebit.heyarr:vault-client`) are
-[Apache-2.0](core/LICENSE); their POMs say so. Everything else, including the desktop and
+Copyright (C) 2026 Rarebit One. The client library in `core/` (published until 0.4.1 as
+`one.rarebit.heyarr:core`, beside `one.rarebit.heyarr:vault-client`, which moved to spaces-kmp with
+the shared parts of `core/`) is [Apache-2.0](core/LICENSE). Everything else, including the desktop and
 Android apps and `ui/`, is [AGPL-3.0](LICENSE). Each library's `COPYRIGHT` notes the code it
 carries over from heyarr-core and heyarr-mobile, relicensed by Rarebit One as their sole
 copyright holder, and the test-only files that stay under heyarr-core's AGPL licence.

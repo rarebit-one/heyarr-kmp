@@ -1,8 +1,9 @@
 package one.rarebit.heyarr.core.mcp
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpTransport
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 
 /**
  * heyarr's MCP tool surface over plain HTTP: every semantic action the desktop takes —

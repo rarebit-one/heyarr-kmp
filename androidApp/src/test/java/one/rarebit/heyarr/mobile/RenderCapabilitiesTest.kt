@@ -154,9 +154,9 @@ class RenderCapabilitiesTest {
     }
 
     @Test fun theSessionKeyIgnoresTheProofButNotTheUser() {
-        val a = one.rarebit.heyarr.core.auth.Credential.Device("cert-a", "proof-1")
-        val aLater = one.rarebit.heyarr.core.auth.Credential.Device("cert-a", "proof-2")
-        val b = one.rarebit.heyarr.core.auth.Credential.Device("cert-b", "proof-1")
+        val a = one.rarebit.spaces.core.auth.Credential.Device("cert-a", "proof-1")
+        val aLater = one.rarebit.spaces.core.auth.Credential.Device("cert-a", "proof-2")
+        val b = one.rarebit.spaces.core.auth.Credential.Device("cert-b", "proof-1")
         assertEquals(RenderCapabilityCache.sessionKey(base, a), RenderCapabilityCache.sessionKey(base, aLater))
         org.junit.Assert.assertNotEquals(
             RenderCapabilityCache.sessionKey(base, a),
@@ -164,7 +164,7 @@ class RenderCapabilitiesTest {
         )
         org.junit.Assert.assertNotEquals(
             RenderCapabilityCache.sessionKey(base, a),
-            RenderCapabilityCache.sessionKey(base, one.rarebit.heyarr.core.auth.Credential.Guest),
+            RenderCapabilityCache.sessionKey(base, one.rarebit.spaces.core.auth.Credential.Guest),
         )
     }
 

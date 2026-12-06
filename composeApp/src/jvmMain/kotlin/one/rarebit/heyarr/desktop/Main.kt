@@ -9,11 +9,11 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import one.rarebit.heyarr.desktop.discovery.JmdnsResolver
-import one.rarebit.heyarr.desktop.net.JdkHttpTransport
 import one.rarebit.heyarr.desktop.playback.MpvPlayer
 import one.rarebit.heyarr.desktop.settings.FileSettingsStore
 import one.rarebit.heyarr.desktop.theme.DesktopPalette
 import one.rarebit.heyarr.desktop.ui.App
+import one.rarebit.spaces.core.net.JdkHttpTransport
 import org.jetbrains.skia.Image
 import kotlin.system.exitProcess
 

@@ -1,10 +1,10 @@
 package one.rarebit.heyarr.core
 
 import one.rarebit.heyarr.core.auth.ClientMode
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.auth.GuestGate
 import one.rarebit.heyarr.core.auth.Surface
 import one.rarebit.heyarr.core.auth.mode
+import one.rarebit.spaces.core.auth.Credential
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

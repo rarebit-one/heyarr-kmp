@@ -1,5 +1,4 @@
 package one.rarebit.heyarr.mobile.heyarr
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.heyarr.CandidateJson
 import one.rarebit.heyarr.core.heyarr.CandidateList
 import one.rarebit.heyarr.core.heyarr.Capabilities
@@ -27,7 +26,6 @@ import one.rarebit.heyarr.core.mcp.Explanation
 import one.rarebit.heyarr.core.mcp.ExplanationJson
 import one.rarebit.heyarr.core.mcp.ExternalId
 import one.rarebit.heyarr.core.mcp.ExternalIdJson
-import one.rarebit.heyarr.core.mcp.JsonWrite
 import one.rarebit.heyarr.core.mcp.McpClient
 import one.rarebit.heyarr.core.mcp.McpOutcome
 import one.rarebit.heyarr.core.mcp.McpTransportException
@@ -50,7 +48,6 @@ import one.rarebit.heyarr.core.mcp.Want
 import one.rarebit.heyarr.core.mcp.WantCreated
 import one.rarebit.heyarr.core.mcp.WantCreatedJson
 import one.rarebit.heyarr.core.mcp.WantJson
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.core.theme.MediaType
 import one.rarebit.heyarr.mobile.catalog.ContinueClient
 import one.rarebit.heyarr.mobile.catalog.ContinueEntry
@@ -65,6 +62,9 @@ import one.rarebit.heyarr.mobile.search.FollowedItem
 import one.rarebit.heyarr.mobile.search.FollowedSource
 import one.rarebit.heyarr.mobile.search.FollowedSourceClient
 import one.rarebit.heyarr.mobile.search.FollowedSourcesJson
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonWrite
 import java.io.IOException
 import java.net.URLEncoder
 

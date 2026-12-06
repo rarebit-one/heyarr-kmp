@@ -1,8 +1,8 @@
 package one.rarebit.heyarr.desktop
 
 import com.sun.net.httpserver.HttpServer
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.desktop.playback.AuthenticatedMediaProxy
+import one.rarebit.spaces.core.auth.Credential
 import java.net.InetSocketAddress
 import java.net.URI
 import java.net.http.HttpClient

@@ -62,7 +62,7 @@ class HeyarrApp :
 
     /** The signed-in credential, if any, offered to the admin-registration lane of `/enrol`. */
     @Volatile
-    var credentialProvider: () -> one.rarebit.heyarr.core.auth.Credential? = { null }
+    var credentialProvider: () -> one.rarebit.spaces.core.auth.Credential? = { null }
 
     /**
      * How many activities this process has created (heyarr-kmp#240). None, when an activity

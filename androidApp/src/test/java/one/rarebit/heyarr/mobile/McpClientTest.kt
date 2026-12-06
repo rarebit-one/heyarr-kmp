@@ -1,14 +1,14 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.mcp.JsonWrite
 import one.rarebit.heyarr.core.mcp.McpClient
 import one.rarebit.heyarr.core.mcp.McpOutcome
 import one.rarebit.heyarr.core.mcp.McpTransportException
-import one.rarebit.heyarr.core.net.HttpResponse
-import one.rarebit.heyarr.core.net.HttpTransport
-import one.rarebit.heyarr.core.net.JsonArrays
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpResponse
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonArrays
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

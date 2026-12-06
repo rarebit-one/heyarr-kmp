@@ -1,10 +1,10 @@
 package one.rarebit.heyarr.mobile.discover
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpTransport
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.mobile.net.ProblemDetail
 import one.rarebit.heyarr.mobile.search.AcquireClient
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * One candidate the metadata provider returned (heyarr-core #454 `DiscoveryResult`):

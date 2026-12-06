@@ -23,7 +23,7 @@ class ContractCheckTest {
         "Problem":{"properties":{"detail":{"type":"string"}}}}}}"""
 
     private val source = "package x\n\n" +
-        "import one.rarebit.heyarr.core.net.JsonScan\n\n" +
+        "import one.rarebit.spaces.core.net.JsonScan\n\n" +
         "/** KDoc mentioning JsonScan.stringField(o, \"not_a_read\") and a brace { */\n" +
         "object ThingJson {\n" +
         "    private val TITLE_KEYS = listOf(\"title\", \"name\")\n" +

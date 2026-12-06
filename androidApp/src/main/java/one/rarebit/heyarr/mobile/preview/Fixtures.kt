@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.mobile.preview
 
-import one.rarebit.heyarr.core.mcp.JsonWrite
-import one.rarebit.heyarr.core.net.HttpResponse
-import one.rarebit.heyarr.core.net.HttpTransport
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.HttpResponse
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 
 /**
  * Canned heyarr answers — the shapes observed on a live node, trimmed — served by a

@@ -2,8 +2,8 @@ package one.rarebit.heyarr.mobile.playback
 
 import android.content.Context
 import android.content.SharedPreferences
-import one.rarebit.heyarr.core.mcp.JsonWrite
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 
 /**
  * The music queue as it stood when the app last left it (heyarr-kmp#232): every track, the one

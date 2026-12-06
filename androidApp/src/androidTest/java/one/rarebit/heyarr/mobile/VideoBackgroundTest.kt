@@ -18,10 +18,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import okhttp3.OkHttpClient
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.mobile.playback.NowPlaying
 import one.rarebit.heyarr.mobile.playback.PlaybackTarget
 import one.rarebit.heyarr.mobile.playback.VideoSession
+import one.rarebit.spaces.core.auth.Credential
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

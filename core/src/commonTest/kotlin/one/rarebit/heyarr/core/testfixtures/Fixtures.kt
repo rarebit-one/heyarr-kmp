@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.core.testfixtures
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * Pure, Compose-free canned heyarr answers — the subset the `:core` parser/derivation

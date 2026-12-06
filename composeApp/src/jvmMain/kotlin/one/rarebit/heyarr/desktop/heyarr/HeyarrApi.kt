@@ -1,6 +1,5 @@
 package one.rarebit.heyarr.desktop.heyarr
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.feeds.FollowedSource
 import one.rarebit.heyarr.core.feeds.FollowedSourcesJson
 import one.rarebit.heyarr.core.heyarr.*
@@ -13,7 +12,6 @@ import one.rarebit.heyarr.core.mcp.Explanation
 import one.rarebit.heyarr.core.mcp.ExplanationJson
 import one.rarebit.heyarr.core.mcp.ExternalId
 import one.rarebit.heyarr.core.mcp.ExternalIdJson
-import one.rarebit.heyarr.core.mcp.JsonWrite
 import one.rarebit.heyarr.core.mcp.McpClient
 import one.rarebit.heyarr.core.mcp.McpOutcome
 import one.rarebit.heyarr.core.mcp.McpTransportException
@@ -38,8 +36,6 @@ import one.rarebit.heyarr.core.mcp.Want
 import one.rarebit.heyarr.core.mcp.WantCreated
 import one.rarebit.heyarr.core.mcp.WantCreatedJson
 import one.rarebit.heyarr.core.mcp.WantJson
-import one.rarebit.heyarr.core.net.HttpTransport
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.core.theme.MediaType
 import one.rarebit.heyarr.desktop.library.LibraryClient
 import one.rarebit.heyarr.desktop.library.Work
@@ -49,6 +45,10 @@ import one.rarebit.heyarr.desktop.library.WorksJson
 import one.rarebit.heyarr.desktop.music.Track
 import one.rarebit.heyarr.desktop.music.TracksJson
 import one.rarebit.heyarr.desktop.ssdp.JvmSsdpScanner
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 import java.io.IOException
 import java.net.URLEncoder
 
@@ -278,7 +278,7 @@ class HeyarrApi(
         //    server fetches each description before answering, so serially this would cost one
         //    device-timeout per switched-off TV.
         discovered.parallelStream().forEach { ssdp ->
-            val locBody = one.rarebit.heyarr.core.mcp.JsonWrite.obj(mapOf("location" to ssdp.location))
+            val locBody = one.rarebit.spaces.core.net.JsonWrite.obj(mapOf("location" to ssdp.location))
             try {
                 val url = "$baseUrl/api/v1/renderers/reported"
                 val resp = http.post(url, locBody, "application/json", credential.asHeader())
@@ -324,7 +324,7 @@ class HeyarrApi(
      */
     fun playHere(assetId: String, renderer: String, udn: String? = null, forceDirect: Boolean = false): CastResult {
         if (udn != null) {
-            val body = one.rarebit.heyarr.core.mcp.JsonWrite.obj(
+            val body = one.rarebit.spaces.core.net.JsonWrite.obj(
                 buildMap<String, Any?> {
                     put("asset_id", assetId)
                     if (forceDirect) put("force_direct", true)
@@ -492,7 +492,7 @@ class HeyarrApi(
         monitor: Boolean = true,
         reason: String? = null,
     ): McpResult<DesiredItem?> {
-        val body = one.rarebit.heyarr.core.mcp.JsonWrite.obj(
+        val body = one.rarebit.spaces.core.net.JsonWrite.obj(
             linkedMapOf(
                 "scope" to "edition",
                 "work_id" to workId,

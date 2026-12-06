@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.mobile.device
 
-import one.rarebit.heyarr.core.net.HttpTransport
+import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.crypto.MiniJson
 
 /**
