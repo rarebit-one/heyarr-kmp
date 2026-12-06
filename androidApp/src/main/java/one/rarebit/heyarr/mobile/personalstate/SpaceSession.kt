@@ -4,6 +4,9 @@ import one.rarebit.spaces.vault.SnapshotEnvelope
 import one.rarebit.spaces.vault.SpaceKeyring
 import one.rarebit.spaces.vault.SpaceOpen
 import one.rarebit.spaces.vault.WrappedKey
+import one.rarebit.voidwhichbinds.custody.android.DeviceEncKey
+import one.rarebit.voidwhichbinds.custody.android.SpaceCrypto
+import one.rarebit.voidwhichbinds.custody.android.VoidbindSpaceCrypto
 import java.util.UUID
 
 /**

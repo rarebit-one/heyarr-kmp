@@ -68,7 +68,7 @@ GITHUB_ACTOR=<your login> GITHUB_TOKEN=$(gh auth token) ./gradlew :androidApp:te
 device credential is real: the library's `auth/{PossessionProof, DeviceCredential,
 DeviceAuthPolicy}` mint heyarr's possession proof byte-for-byte (the Go-minted golden
 vectors stay pinned in this repo's `PossessionProofTest`) and sign it with the phone's
-hardware-sealed key (`device/DeviceKeyring` → voidbind-client `DeviceKeyStore`); the
+hardware-sealed key (void-which-binds-custody-android's `DeviceKeyring` → `DeviceKeyStore`); the
 app reuses one proof for ~1 h (`reuseForSeconds`) and re-mints + retries once on a 401.
 Since 0.5.0 (voidbind-kmp ADR-0005) the credential token is this device's **admitting
 op** and the app also holds the identity's membership **ops** (its replica): they ride

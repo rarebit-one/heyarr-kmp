@@ -21,7 +21,7 @@ Moved verbatim from the former `androidApp/CLAUDE.md`; the router is `androidApp
   fails our CI. The signature comes from the phone's **hardware-sealed** Ed25519
   key (`DeviceIdentity.asSigner()` over voidbind-client `DeviceKeyStore`, voidbind-kmp
   ADR-0001: software seed sealed by a non-extractable, user-presence-gated AES key —
-  StrongBox where present, **TEE on the Nothing Phone**; `device/DeviceKeyring` reports
+  StrongBox where present, **TEE on the Nothing Phone**; `DeviceKeyring` reports
   the honest tier). Since voidbind-client **0.6.0** the signing key is provisioned with a
   **1-hour user-auth window** (`DeviceKeyring.USER_AUTH_VALIDITY_SECONDS`, the library's
   `getOrCreate(alias, userAuthValiditySeconds)`), so one biometric authorises an hour of
@@ -74,7 +74,7 @@ no longer points at.
 
 The **reverse** handoff exists too (voidbind-kmp ADR-0006): Cruciform's "Add a device"
 on the same phone fires **`heyarr-mobile://pair?invite=<percent-encoded void-which-binds:pair
-tuple>`** (manifest filter; `device/PairDeepLink` routes it — pure Kotlin, unit-tested)
+tuple>`** (manifest filter; the custody library's `PairDeepLink` routes it for `CustodyProfile.HEYARR` — pure Kotlin, unit-tested)
 into the SAME join path a scan takes (`PairInvite.check` → `AppViewModel.receiveInviteLink`
 → `DevicePairing.begin`). An unprovisioned phone **parks** the invite (`parkedInvite`)
 and joins it automatically after "Create device key" — a link never triggers the
@@ -84,7 +84,7 @@ SAS is shown large with "switch back to Cruciform" copy; the confirm happens on 
 **Same-phone pairing is ONE TAP (voidbind-kmp ADR-0008).** When the invite arrived by that
 deep link — and only then — this app, the moment its relay commit is posted and the SAS is
 derived, fires **`cruciform://pair-joined?session=&dev=<our ed25519 device key>&sas=<our
-SAS>`** (`device/CruciformPairCallback` + the `CruciformAnnouncer` seam on
+SAS>`** (the custody library's `CruciformPairCallback` + the `CruciformAnnouncer` seam on
 `PairingCoordinator`). That is a LOCAL intent the relay cannot touch, so Cruciform can
 compare our key + SAS against what the relay revealed and settle the man-in-the-middle
 check **between the apps** — it then asks one question behind its biometric and there is no
@@ -132,14 +132,24 @@ composite build against an unpublished voidbind-kmp change, see the commented
 
 ## Enrolment (device/) — this phone is the NEW device, joining a member's invite
 
-`device/DeviceKeyring` owns the keys: the sealed Ed25519 signer (`DeviceKeyStore`, alias
+The device custody (`DeviceKeyring`, `SealedSecretStore`, `DeviceStateFiles`, `BiometricGate`,
+`PairDeepLink`, `PairInvite`, `CruciformPairCallback`, `SpaceCrypto`) is the published
+`one.rarebit.voidwhichbinds:void-which-binds-custody-android` (void-which-binds-kmp#156), shared
+with Mnemosyne's app. This app constructs it with the named `CustodyProfile.HEYARR`: state dir
+`heyarr-device.vwb`, signing-key alias `heyarr-device.authorising`, wrap prefix
+`heyarr.device.vwb.wrap.`, scheme `heyarr-mobile` — exactly what its own copy used, so an update
+re-enrols no phone. Never change one; `CustodyIdentityTest` pins them with the `applicationId`
+and the manifest's filters and `rp.pair_scheme` metadata. The enrolment controller, pairing
+coordinator, foreground service, transports and screens stay in `device/`.
+
+`DeviceKeyring` owns the keys: the sealed Ed25519 signer (`DeviceKeyStore`, alias
 `heyarr-device.authorising` — the 1-hour-window key of heyarr-core#444, a distinct alias
 from the original `heyarr-device` so a phone with the old key **re-enrols** once, Path A;
-biometric-gated via `device/BiometricGate` — hence `MainActivity` is a
-`FragmentActivity`), the X25519 enc key sealed at rest by `device/SealedSecretStore`, and
+biometric-gated via `BiometricGate` — hence `MainActivity` is a
+`FragmentActivity`), the X25519 enc key sealed at rest by `SealedSecretStore`, and
 the stored **admission** — `cert.<alias>.token` (the admitting op = credential token) plus
 `ops.<alias>.json` (the replica; `knownOps()` always folds the own op back in). Since the
-gen2 client 0.11.0 (ADR-0022) all of this lives in a fresh namespace (`device/DeviceStateFiles`):
+gen2 client 0.11.0 (ADR-0022) all of this lives in a fresh namespace (`DeviceStateFiles`):
 app state under `filesDir/heyarr-device.vwb/` (sealed-secret wrap keys `heyarr.device.vwb.wrap.*`),
 the library's sealed key under `filesDir/void-which-binds/`. The gen1 `heyarr-device/` and
 `voidbind/` files are never read — no migration — so an upgraded phone starts unprovisioned
@@ -151,7 +161,7 @@ under `usr` before any SAS exists), so this phone never opens the relay session 
 `device/EnrolScreen` + `AppViewModel.joinPairing` **join** the invite Cruciform's "Add a
 device" (another phone) or the Mac's `void-which-binds pair-initiate` rendered — **scanned with the
 camera** (`device/QrScanner`: CameraX + ML Kit, the same stack as voidbind-kmp's
-androidApp; CAMERA runtime permission) or pasted — gated by `device/PairInvite` (the
+androidApp; CAMERA runtime permission) or pasted — gated by the custody library's `PairInvite` (the
 library's `Invite.decode`, never a re-derived parser; non-invites are refused with a reason
 and the scanner keeps looking). `DevicePairing(http, identity, clock)` runs the handshake,
 the screen shows the 7-digit SAS, and on "codes match" `confirm` yields an

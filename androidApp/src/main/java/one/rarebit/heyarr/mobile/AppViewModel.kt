@@ -19,7 +19,6 @@ import one.rarebit.heyarr.core.discovery.NodeDiscovery
 import one.rarebit.heyarr.core.playback.PlaybackPreference
 import one.rarebit.heyarr.core.playback.QualityPreference
 import one.rarebit.heyarr.mobile.device.DeviceEnrolment
-import one.rarebit.heyarr.mobile.device.DeviceKeyring
 import one.rarebit.heyarr.mobile.device.EnrolClient
 import one.rarebit.heyarr.mobile.device.EnrolUiState
 import one.rarebit.heyarr.mobile.device.InMemoryPendingPairingStore
@@ -42,6 +41,7 @@ import one.rarebit.heyarr.mobile.settings.SettingsStore
 import one.rarebit.spaces.core.auth.Credential
 import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.auth.DeviceCredential
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyring
 import one.rarebit.voidwhichbinds.flow.PairingFailureKind
 import one.rarebit.voidwhichbinds.flow.PairingOutcome
 

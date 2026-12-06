@@ -1,6 +1,8 @@
 package one.rarebit.heyarr.mobile.personalstate
 
 import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.voidwhichbinds.custody.android.DeviceEncKey
+import one.rarebit.voidwhichbinds.custody.android.parseX25519Recipient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

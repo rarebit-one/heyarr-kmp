@@ -47,12 +47,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.media3.common.util.UnstableApi
-import one.rarebit.heyarr.mobile.device.AndroidBiometricGate
-import one.rarebit.heyarr.mobile.device.DeviceKeyring
 import one.rarebit.heyarr.mobile.device.EnrolScreen
 import one.rarebit.heyarr.mobile.device.EnrolUiState
 import one.rarebit.heyarr.mobile.device.HandoffLauncher
-import one.rarebit.heyarr.mobile.device.PairDeepLink
 import one.rarebit.heyarr.mobile.login.LoginScreen
 import one.rarebit.heyarr.mobile.login.LoginUiState
 import one.rarebit.heyarr.mobile.login.VoidbindHandoff
@@ -66,6 +63,10 @@ import one.rarebit.heyarr.ui.components.IconButtonRound
 import one.rarebit.heyarr.ui.components.Panel
 import one.rarebit.heyarr.ui.components.SectionHeader
 import one.rarebit.voidwhichbinds.LoginQr
+import one.rarebit.voidwhichbinds.custody.android.AndroidBiometricGate
+import one.rarebit.voidwhichbinds.custody.android.CustodyProfile
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyring
+import one.rarebit.voidwhichbinds.custody.android.PairDeepLink
 
 /**
  * A pairing invite that arrived by deep link (`heyarr-mobile://pair?invite=…`) — from
@@ -114,7 +115,7 @@ class MainActivity : FragmentActivity() {
 
     /** The `heyarr-mobile://pair` handoff, if this intent is one; null for anything else. */
     private fun routeLink(intent: Intent?): LinkedInvite? =
-        when (val r = PairDeepLink.route(intent?.action, intent?.dataString)) {
+        when (val r = PairDeepLink.route(CustodyProfile.HEYARR, intent?.action, intent?.dataString)) {
             is PairDeepLink.Invite -> LinkedInvite(r.inviteQr, null, ++linkSeq)
 
             is PairDeepLink.Invalid -> LinkedInvite(null, r.message, ++linkSeq)
@@ -128,13 +129,9 @@ class MainActivity : FragmentActivity() {
                 null,
                 ++linkSeq,
                 done = true,
-                refusal = if (r.refused &&
-                    r.session != null
-                ) {
-                    r.session to (r.reason ?: "the report did not match the relay.")
-                } else {
-                    null
-                },
+                // `session` is the library's (another module), so no smart cast: let-bind it.
+                refusal = r.session?.takeIf { r.refused }
+                    ?.let { it to (r.reason ?: "the report did not match the relay.") },
             )
 
             null -> null
@@ -152,7 +149,9 @@ class MainActivity : FragmentActivity() {
         val appContext = applicationContext
         // This phone's device keys, biometric-gated through this activity. Attached
         // once per activity; the ViewModel outlives rotations and keeps the session.
-        val keyring = DeviceKeyring(this, AndroidBiometricGate(this))
+        // heyarr's named custody profile: the state dir, signing-key alias, secret-wrap prefix and
+        // `heyarr-mobile` scheme every enrolled phone already holds (void-which-binds-kmp#156).
+        val keyring = DeviceKeyring(this, AndroidBiometricGate(this), CustodyProfile.HEYARR)
         val app = application as HeyarrApp
         app.deviceKeyring = keyring
         app.deviceName = "heyarr-mobile on ${android.os.Build.MODEL}"

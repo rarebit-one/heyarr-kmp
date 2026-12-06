@@ -1,6 +1,7 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.mobile.device.DeviceStateFiles
+import one.rarebit.voidwhichbinds.custody.android.CustodyProfile
+import one.rarebit.voidwhichbinds.custody.android.DeviceStateFiles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -40,7 +41,7 @@ class DeviceStateFilesTest {
     @Test
     fun gen1StateIsIgnored_thePhoneIsUnprovisionedAndUnenrolled() = withFilesDir { filesDir ->
         plantGen1State(filesDir)
-        val files = DeviceStateFiles(filesDir, alias)
+        val files = DeviceStateFiles(filesDir, CustodyProfile.HEYARR, alias)
 
         assertFalse("a gen1 key under voidbind/ is not a gen2 key", files.isProvisioned())
         assertNull("no gen1 admission is read", files.certToken())
@@ -54,7 +55,7 @@ class DeviceStateFilesTest {
     fun aGen2KeyWithGen1AdmissionLeftoverIsReadyNotEnrolled() = withFilesDir { filesDir ->
         plantGen1State(filesDir)
         File(filesDir, DeviceStateFiles.LIBRARY_KEY_DIR).apply { mkdirs() }.resolve("$alias.key").writeText("gen2")
-        val files = DeviceStateFiles(filesDir, alias)
+        val files = DeviceStateFiles(filesDir, CustodyProfile.HEYARR, alias)
 
         // Provisioned (the gen2 key exists) but with no admission: the enrol screen's Ready state.
         assertTrue(files.isProvisioned())
@@ -64,7 +65,7 @@ class DeviceStateFilesTest {
 
     @Test
     fun theGen2NamespaceIsWhereStateIsWrittenAndRead() = withFilesDir { filesDir ->
-        val files = DeviceStateFiles(filesDir, alias)
+        val files = DeviceStateFiles(filesDir, CustodyProfile.HEYARR, alias)
         assertEquals(File(filesDir, "heyarr-device.vwb"), files.dir())
         files.certFile().writeText("gen2.admitting.op\n")
         assertEquals("gen2.admitting.op", files.certToken())

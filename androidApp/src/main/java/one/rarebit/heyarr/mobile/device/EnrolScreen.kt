@@ -37,6 +37,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyInfo
+import one.rarebit.voidwhichbinds.custody.android.KeyTier
+import one.rarebit.voidwhichbinds.custody.android.PairInvite
 
 /** UI state for the "Enrol this device" screen. */
 sealed interface EnrolUiState {
@@ -386,11 +389,13 @@ fun EnrolScreen(
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
                     )
-                    if (state.needsAdmin && info?.certToken != null) {
+                    // `certToken` is the custody library's (another module): bind it, no smart cast.
+                    val admittingOp = info?.certToken
+                    if (state.needsAdmin && admittingOp != null) {
                         Text("Admitting op to register:", style = MaterialTheme.typography.labelSmall)
                         SelectionContainer {
                             Text(
-                                info.certToken,
+                                admittingOp,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontFamily = FontFamily.Monospace,
                             )

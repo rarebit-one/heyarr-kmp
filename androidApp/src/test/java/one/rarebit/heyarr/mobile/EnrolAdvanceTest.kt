@@ -1,12 +1,12 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.mobile.device.DeviceKeyInfo
 import one.rarebit.heyarr.mobile.device.EnrolAdvance
 import one.rarebit.heyarr.mobile.device.EnrolAdvance.OnInvite
 import one.rarebit.heyarr.mobile.device.EnrolUiState
-import one.rarebit.heyarr.mobile.device.KeyTier
 import one.rarebit.heyarr.mobile.net.CredentialUnavailableException
 import one.rarebit.voidwhichbinds.AuthenticationRequiredException
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyInfo
+import one.rarebit.voidwhichbinds.custody.android.KeyTier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

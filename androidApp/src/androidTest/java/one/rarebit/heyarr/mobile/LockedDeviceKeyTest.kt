@@ -16,11 +16,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import one.rarebit.heyarr.mobile.device.DeviceKeyInfo
 import one.rarebit.heyarr.mobile.device.EnrolAdvance
 import one.rarebit.heyarr.mobile.device.EnrolScreen
 import one.rarebit.heyarr.mobile.device.EnrolUiState
-import one.rarebit.heyarr.mobile.device.KeyTier
 import one.rarebit.heyarr.mobile.heyarr.HeyarrApi
 import one.rarebit.heyarr.mobile.preview.FakeHeyarrTransport
 import one.rarebit.heyarr.mobile.settings.InMemorySettingsStore
@@ -31,6 +29,8 @@ import one.rarebit.heyarr.mobile.theme.HeyarrTheme
 import one.rarebit.heyarr.mobile.ui.screens.SettingsScreen
 import one.rarebit.heyarr.mobile.ui.screens.SettingsState
 import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyInfo
+import one.rarebit.voidwhichbinds.custody.android.KeyTier
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule

@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.mobile.device.PairInvite
 import one.rarebit.voidwhichbinds.Invite
+import one.rarebit.voidwhichbinds.custody.android.PairInvite
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

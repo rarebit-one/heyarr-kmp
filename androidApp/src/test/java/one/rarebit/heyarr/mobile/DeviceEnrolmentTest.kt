@@ -5,12 +5,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import one.rarebit.heyarr.mobile.device.DeviceEnrolment
-import one.rarebit.heyarr.mobile.device.DeviceKeyInfo
 import one.rarebit.heyarr.mobile.device.EnrolClient
 import one.rarebit.heyarr.mobile.device.EnrolUiState
 import one.rarebit.heyarr.mobile.device.InMemoryPendingPairingStore
-import one.rarebit.heyarr.mobile.device.KeyTier
-import one.rarebit.heyarr.mobile.device.PairInvite
 import one.rarebit.heyarr.mobile.device.PairingCoordinator
 import one.rarebit.heyarr.mobile.device.PairingSteps
 import one.rarebit.heyarr.mobile.login.LoginUiState
@@ -24,6 +21,9 @@ import one.rarebit.voidwhichbinds.DeviceIdentity
 import one.rarebit.voidwhichbinds.Ed25519Signer
 import one.rarebit.voidwhichbinds.Invite
 import one.rarebit.voidwhichbinds.auth.DeviceCredential
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyInfo
+import one.rarebit.voidwhichbinds.custody.android.KeyTier
+import one.rarebit.voidwhichbinds.custody.android.PairInvite
 import one.rarebit.voidwhichbinds.flow.PairingFailureKind
 import one.rarebit.voidwhichbinds.flow.PairingOutcome
 import org.junit.Assert.assertEquals

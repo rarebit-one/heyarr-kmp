@@ -1,6 +1,7 @@
 package one.rarebit.heyarr.mobile.device
 
 import one.rarebit.voidwhichbinds.AuthenticationRequiredException
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyInfo
 
 /**
  * The enrolment flow's automatic steps, as pure decisions so they are unit-tested

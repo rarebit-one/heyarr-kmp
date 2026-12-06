@@ -14,6 +14,9 @@ import one.rarebit.voidwhichbinds.DeviceIdentity
 import one.rarebit.voidwhichbinds.Membership
 import one.rarebit.voidwhichbinds.MembershipOp
 import one.rarebit.voidwhichbinds.auth.DeviceCredential
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyInfo
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyring
+import one.rarebit.voidwhichbinds.custody.android.PairInvite
 
 /**
  * Device enrolment for the app's ViewModel: this phone's keys (voidbind-client

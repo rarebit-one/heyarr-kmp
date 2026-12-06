@@ -255,10 +255,12 @@ dependencies {
     // and the `DevicePairing` relay flow that enrols this device. Resolved from
     // GitHub Packages (settings.gradle.kts).
     implementation(libs.void.which.binds.client)
-    // The device key's hardware wrapping key is user-auth-gated: BiometricPrompt
-    // needs a FragmentActivity, and a modern fragment so it still extends the
-    // ComponentActivity that activity-compose's setContent requires.
-    implementation(libs.androidx.biometric)
+    // The device custody both relying-party apps share (void-which-binds-kmp#156): the sealed
+    // keyring, sealed secret store, BiometricGate, space crypto and the Cruciform pairing URIs,
+    // constructed with CustodyProfile.HEYARR so every enrolled phone keeps its keys. It brings
+    // androidx.biometric; the prompt needs a FragmentActivity, and a modern fragment so it still
+    // extends the ComponentActivity that activity-compose's setContent requires.
+    implementation(libs.void.which.binds.custody.android)
     implementation(libs.androidx.fragment)
 
     // ── Invite QR scanning (Enrol → scan the Mac's `void-which-binds:pair?…` QR) ───────
