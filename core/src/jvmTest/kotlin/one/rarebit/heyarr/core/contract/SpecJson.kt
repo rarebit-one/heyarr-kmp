@@ -4,7 +4,7 @@ package one.rarebit.heyarr.core.contract
  * A strict, minimal JSON reader for the vendored OpenAPI document — test code only.
  *
  * The contract test needs to walk the spec as a tree (resolve `$ref`, follow `allOf`,
- * collect `properties`), which [one.rarebit.heyarr.core.net.JsonScan] deliberately cannot
+ * collect `properties`), which [one.rarebit.spaces.core.net.JsonScan] deliberately cannot
  * do: it is a tolerant field scanner, not a parser. Rather than add a serialization or YAML
  * library to the build for one test, `scripts/refresh-openapi-spec.sh` converts the YAML to
  * JSON when it vendors it, and this ~80-line reader turns that into plain `Map` / `List` /

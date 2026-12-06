@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.mobile.playback
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.JsonScan
 import java.net.URI
 import java.security.MessageDigest
 import java.time.Instant

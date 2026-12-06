@@ -14,7 +14,6 @@ import androidx.media3.ui.PlayerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.playback.ResumePoint
 import one.rarebit.heyarr.mobile.playback.AudioItem
 import one.rarebit.heyarr.mobile.playback.AudioQueueSnapshot
@@ -23,6 +22,7 @@ import one.rarebit.heyarr.mobile.playback.PlaybackTarget
 import one.rarebit.heyarr.mobile.playback.PrefsAudioQueueStore
 import one.rarebit.heyarr.mobile.playback.PrefsPlayerSnapshotStore
 import one.rarebit.heyarr.mobile.playback.VideoSession
+import one.rarebit.spaces.core.auth.Credential
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

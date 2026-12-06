@@ -1,8 +1,8 @@
 package one.rarebit.heyarr.desktop.playback
 
 import com.sun.net.httpserver.HttpExchange
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.playback.HlsPresentation
+import one.rarebit.spaces.core.auth.Credential
 import java.net.HttpURLConnection.HTTP_BAD_METHOD
 import java.net.HttpURLConnection.HTTP_NOT_FOUND
 import java.net.InetSocketAddress

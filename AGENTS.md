@@ -12,8 +12,7 @@ commit messages or PR bodies.
 
 | Module | Plugin | What belongs here |
 |--------|--------|-------------------|
-| `:core` | `kotlin.multiplatform` (jvm + android when an SDK is present, via `com.android.kotlin.multiplatform.library`) | The pure client layer: `net/` (`HttpTransport`, `JsonScan`, `JsonEscapes`, `JsonArrays`), `mcp/` (`McpClient`, `JsonWrite`, `McpModels`), `heyarr/` (REST + telemetry models), `auth/` (`Credential`, `ClientMode`, `GuestGate`), `state/` (library status, search grouping and the shared `SearchController` behind its `SearchBackend` seam, toasts), `library/` (`Series` episode grouping and `Variants`, over the `EpisodeFile` / `CatalogWork` seams each app's models implement), `theme/MediaType`, `crypto/Blake3`, `jvmAndAndroidMain` (JVM-API code both apps share: `state/ExternalMetadata`, the public cover/synopsis cache, behind each app's fetcher), `feeds/`, `discovery/`. Published alongside `:vault-client`, which exposes it. |
-| `:vault-client` | `kotlin.multiplatform` (jvm + android when an SDK is present) + `maven-publish` | The trusted space plumbing (package `one.rarebit.heyarr.vault`), **published** as `one.rarebit.heyarr:vault-client`: `SpaceOpen` / `SpaceKeyring` (ADR-0103), `SnapshotEnvelope`, `PersonalStateId`, `VaultSpaceClient` and `StrictJson`, which is all heyarr's media personal state needs. The vault codec (the drive CRDT, `VaultFrame`, `VaultRef` / `VaultObjects`, the `VaultBlobStore` seam) moved to `rarebit-one/mnemosyne-kmp`'s `:vault-codec` at 0.4.0; don't add vault-drive code back here. Its golden-vector tests live in `jvmTest` and also run as Android unit tests. Its public API is a contract with other repos: bump `publishedLibraryVersion` (root `build.gradle.kts`) on any API or wire change. |
+| `:core` | `kotlin.multiplatform` (jvm + android when an SDK is present, via `com.android.kotlin.multiplatform.library`) | The pure heyarr client layer: `mcp/` (`McpClient`, `McpModels`), `heyarr/` (REST + telemetry models), `auth/` (`ClientMode`, `GuestGate`, `ProbeVerdict`), `state/` (library status, search grouping and the shared `SearchController` behind its `SearchBackend` seam, toasts), `library/` (`Series` episode grouping and `Variants`, over the `EpisodeFile` / `CatalogWork` seams each app's models implement), `theme/MediaType`, `jvmAndAndroidMain` (JVM-API code both apps share: `state/ExternalMetadata`, the public cover/synopsis cache, behind each app's fetcher), `feeds/`, `discovery/`. Built on spaces-kmp's `one.rarebit.spaces:core` (`HttpTransport`, `JsonScan`, `JsonWrite`, `JsonEscapes`, `JsonArrays`, `Credential`, `Blake3`), which it exposes as `api`; not published. |
 | `:ui` | `kotlin.multiplatform` + Compose MP | Compose-typed but platform-free design layer: `theme/Tokens`, `theme/MediaThemes` (the media → accent table), `theme/HeyarrFonts` (the self-hosted fonts, shipped once as Compose resources), `theme/HeyarrTheme` (Material mapping, `MediaScope`, `HeyarrPlatform`), `components/` (Primitives, Table, Reasons, card parts) and shared glyphs. `api(project(":core"))`. |
 | `:composeApp` | `kotlin.multiplatform` (jvm only) + Compose MP desktop | The desktop app. JVM-only code (jmdns, JNA/libmpv, OS keychains) lives here. The vault-sync engine, custody, daemon and CLI were moved to `rarebit-one/mnemosyne-kmp` (Refs heyarr-core#733). |
 | `:androidApp` | `com.android.application` (AGP 9 built-in Kotlin) | The Android app. Only included when an Android SDK is detected. |
@@ -29,9 +28,12 @@ Rules:
   (hover vs press, touch targets, TalkBack live regions), a component reads
   `LocalHeyarrPlatform` — each app passes its own `HeyarrPlatform` to `HeyarrTheme` — rather
   than forking.
-- Dependency direction: apps → `:ui` → `:core`, and apps → `:vault-client` → `:core`. Never
-  the reverse, and the two apps never depend on each other. `:vault-client` holds no app state
-  and no UI; the vault-sync engine, custody and daemon live in `rarebit-one/mnemosyne-kmp`.
+- Dependency direction: apps → `:ui` → `:core` → spaces-kmp's `core`, and apps → spaces-kmp's
+  `vault-client`. Never the reverse, and the two apps never depend on each other. The vault-sync
+  engine, custody and daemon live in `rarebit-one/mnemosyne-kmp`.
+- **What both heyarr and Mnemosyne need goes in `rarebit-one/spaces-kmp`**, not here: the wire
+  layer (`one.rarebit.spaces.core.*`) and the trusted space client (`one.rarebit.spaces.vault`).
+  Change it there, publish, and bump `spaces` in `gradle/libs.versions.toml`.
 - **Shared logic goes in `:core`, not into an app.** `:androidApp` still carries copies of code
   that has not converged yet (its own `HeyarrApi`, `search/FollowedSource` — mapped to `:core`'s
   at the search boundary by `asFeedSource()`, …). When you touch one, prefer moving
@@ -47,7 +49,7 @@ GitHub Packages, so builds need `gpr.user`/`gpr.token` in `~/.gradle/gradle.prop
 ./gradlew :core:jvmTest                          # shared layer (fast, pure JVM)
 ./gradlew :ui:jvmTest
 ./gradlew :composeApp:jvmTest                    # desktop unit tests
-./gradlew :core:build :ui:build :vault-client:build :composeApp:build   # exactly what desktop CI runs
+./gradlew :core:build :ui:build :composeApp:build   # exactly what desktop CI runs
 ./gradlew :composeApp:run                        # desktop app (display + libmpv)
 ./gradlew :composeApp:screenshots                # off-screen render of every screen
 ./gradlew :androidApp:testDebugUnitTest :androidApp:assembleDebug   # what android CI runs
@@ -55,7 +57,7 @@ GitHub Packages, so builds need `gpr.user`/`gpr.token` in `~/.gradle/gradle.prop
 ```
 
 - **Lint:** ktlint (`intellij_idea` style, see `.editorconfig`) and detekt run on every module,
-  in CI via `desktop.yml` (root, `:core`, `:ui`, `:vault-client`, `:composeApp`) and `android.yml` (`:androidApp`).
+  in CI via `desktop.yml` (root, `:core`, `:ui`, `:composeApp`) and `android.yml` (`:androidApp`).
   Findings that predate the linters are frozen in each module's `config/ktlint/baseline.xml` and
   `config/detekt/baseline.xml`, so only NEW violations fail. Fix new findings instead of
   regenerating a baseline. ktlint's baseline is keyed by line, so shifting lines above a
@@ -72,8 +74,7 @@ GitHub Packages, so builds need `gpr.user`/`gpr.token` in `~/.gradle/gradle.prop
 - On a memory-constrained machine: `--no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1536m`.
 
 CI: `desktop.yml` (desktop + shared modules), `android.yml` (unit tests + debug APK),
-`instrumented.yml` (emulator smoke test), `android-release.yml` (signed APK on `v*` tags),
-`publish.yml` (`:core` + `:vault-client` to GitHub Packages on `lib-v*` tags; see README).
+`instrumented.yml` (emulator smoke test), `android-release.yml` (signed APK on `v*` tags).
 
 ## Versions
 
@@ -83,7 +84,7 @@ module; bump it there, once. Toolchain: Kotlin 2.4.21, Gradle 9.9, AGP 9.5.1, Co
 1.12.2, compileSdk 37 / targetSdk 35 / minSdk 33, JDK 21. Android bytecode remains at Java 17.
 AGP 9 has built-in Kotlin (no `kotlin.android` plugin), and the KMP library modules use the
 Android-KMP library plugin: one variant, Android unit tests are host tests
-(`:vault-client:testAndroidHostTest`), configured inside `kotlin { }`, not a top-level `android { }`.
+(`:<module>:testAndroidHostTest`), configured inside `kotlin { }`, not a top-level `android { }`.
 
 ## Conventions
 

@@ -16,3 +16,7 @@ are used by this module's tests and are not part of the published library:
   wording and says AGPL-3.0-only.
 - src/jvmTest/resources/vault/blake3_kat.json, known-answer vectors generated
   by heyarr-core.
+
+In 2026-12 the three net/ helpers named above, Credential, Blake3 and
+src/jvmTest/resources/vault/blake3_kat.json moved, with their history and under
+the same licences, to rarebit-one/spaces-kmp (one.rarebit.spaces:core).

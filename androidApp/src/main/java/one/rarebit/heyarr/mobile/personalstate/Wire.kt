@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.mobile.personalstate
 
-import one.rarebit.heyarr.core.net.JsonScan
-import one.rarebit.heyarr.vault.PersonalStateId
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.vault.PersonalStateId
 import java.util.Base64
 
 /**

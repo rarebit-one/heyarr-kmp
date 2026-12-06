@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.core.auth.Credential
+import one.rarebit.spaces.core.auth.Credential
 import one.rarebit.voidwhichbinds.Cert
 import one.rarebit.voidwhichbinds.Ed25519Signer
 import one.rarebit.voidwhichbinds.Ed25519Verifier

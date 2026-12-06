@@ -45,7 +45,6 @@ import one.rarebit.heyarr.core.discovery.MdnsResolver
 import one.rarebit.heyarr.core.discovery.NoMdnsResolver
 import one.rarebit.heyarr.core.heyarr.QualityProfile
 import one.rarebit.heyarr.core.heyarr.QualityProfiles
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.core.state.Toast
 import one.rarebit.heyarr.core.theme.MediaType
 import one.rarebit.heyarr.desktop.heyarr.HeyarrApi
@@ -99,6 +98,7 @@ import one.rarebit.heyarr.ui.theme.HeyarrTheme
 import one.rarebit.heyarr.ui.theme.LocalAppearance
 import one.rarebit.heyarr.ui.theme.MediaThemes
 import one.rarebit.heyarr.ui.theme.Tokens
+import one.rarebit.spaces.core.net.HttpTransport
 
 /**
  * The Want sheet: pick a quality profile (required — "this should exist" with no

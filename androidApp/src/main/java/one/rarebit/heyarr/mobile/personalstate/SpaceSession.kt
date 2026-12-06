@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.mobile.personalstate
 
-import one.rarebit.heyarr.vault.SnapshotEnvelope
-import one.rarebit.heyarr.vault.SpaceKeyring
-import one.rarebit.heyarr.vault.SpaceOpen
-import one.rarebit.heyarr.vault.WrappedKey
+import one.rarebit.spaces.vault.SnapshotEnvelope
+import one.rarebit.spaces.vault.SpaceKeyring
+import one.rarebit.spaces.vault.SpaceOpen
+import one.rarebit.spaces.vault.WrappedKey
 import java.util.UUID
 
 /**

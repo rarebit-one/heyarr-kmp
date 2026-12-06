@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.mobile.personalstate
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

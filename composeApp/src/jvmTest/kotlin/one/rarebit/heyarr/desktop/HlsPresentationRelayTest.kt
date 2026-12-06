@@ -1,10 +1,10 @@
 package one.rarebit.heyarr.desktop
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.desktop.cast.CastMediaRelay
 import one.rarebit.heyarr.desktop.heyarr.PlaybackTarget
 import one.rarebit.heyarr.desktop.playback.AuthenticatedMediaProxy
 import one.rarebit.heyarr.desktop.playback.LocalPresentation
+import one.rarebit.spaces.core.auth.Credential
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.URI

@@ -1,8 +1,6 @@
 package one.rarebit.heyarr.desktop.preview
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.theme.MediaType
-import one.rarebit.heyarr.desktop.net.JdkHttpTransport
 import one.rarebit.heyarr.desktop.open.BlobDownloader
 import one.rarebit.heyarr.desktop.open.DownloadResult
 import one.rarebit.heyarr.desktop.open.ExternalOpener
@@ -16,6 +14,8 @@ import one.rarebit.heyarr.desktop.state.DesktopExternalMetadata
 import one.rarebit.heyarr.desktop.ui.App
 import one.rarebit.heyarr.desktop.ui.Experience
 import one.rarebit.heyarr.desktop.ui.Route
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.JdkHttpTransport
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 

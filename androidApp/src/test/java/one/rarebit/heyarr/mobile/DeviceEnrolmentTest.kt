@@ -4,9 +4,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpResponse
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.mobile.device.DeviceEnrolment
 import one.rarebit.heyarr.mobile.device.DeviceKeyInfo
 import one.rarebit.heyarr.mobile.device.EnrolClient
@@ -19,6 +16,9 @@ import one.rarebit.heyarr.mobile.device.PairingSteps
 import one.rarebit.heyarr.mobile.login.LoginUiState
 import one.rarebit.heyarr.mobile.personalstate.DevicePersonalState
 import one.rarebit.heyarr.mobile.personalstate.InMemorySpaceRegistry
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpResponse
+import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.AuthenticationRequiredException
 import one.rarebit.voidwhichbinds.DeviceIdentity
 import one.rarebit.voidwhichbinds.Ed25519Signer

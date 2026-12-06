@@ -1,10 +1,10 @@
 package one.rarebit.heyarr.desktop
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpResponse
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.desktop.heyarr.HeyarrApi
 import one.rarebit.heyarr.desktop.preview.Fixtures
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpResponse
+import one.rarebit.spaces.core.net.HttpTransport
 import kotlin.test.*
 
 class RemoveWorkTest {

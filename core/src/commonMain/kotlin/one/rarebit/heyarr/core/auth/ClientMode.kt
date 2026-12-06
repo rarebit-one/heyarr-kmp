@@ -1,5 +1,7 @@
 package one.rarebit.heyarr.core.auth
 
+import one.rarebit.spaces.core.auth.Credential
+
 /**
  * How a first-party client is acting against heyarr right now.
  *

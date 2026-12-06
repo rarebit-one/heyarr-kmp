@@ -1,13 +1,13 @@
 package one.rarebit.heyarr.mobile.personalstate
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpTransport
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.mobile.net.ProblemDetail
-import one.rarebit.heyarr.vault.KeyHistoryEntry
-import one.rarebit.heyarr.vault.SpaceKeyList
-import one.rarebit.heyarr.vault.SpaceKeySource
-import one.rarebit.heyarr.vault.WrappedKey
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.vault.KeyHistoryEntry
+import one.rarebit.spaces.vault.SpaceKeyList
+import one.rarebit.spaces.vault.SpaceKeySource
+import one.rarebit.spaces.vault.WrappedKey
 import java.net.URLEncoder
 import java.util.Base64
 

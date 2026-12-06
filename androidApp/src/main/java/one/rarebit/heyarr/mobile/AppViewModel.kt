@@ -11,13 +11,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.discovery.DiscoveredServer
 import one.rarebit.heyarr.core.discovery.DiscoverySource
 import one.rarebit.heyarr.core.discovery.MdnsResolver
 import one.rarebit.heyarr.core.discovery.NoMdnsResolver
 import one.rarebit.heyarr.core.discovery.NodeDiscovery
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.core.playback.PlaybackPreference
 import one.rarebit.heyarr.core.playback.QualityPreference
 import one.rarebit.heyarr.mobile.device.DeviceEnrolment
@@ -41,6 +39,8 @@ import one.rarebit.heyarr.mobile.search.SessionAuthority
 import one.rarebit.heyarr.mobile.search.SessionClient
 import one.rarebit.heyarr.mobile.settings.InMemorySettingsStore
 import one.rarebit.heyarr.mobile.settings.SettingsStore
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.auth.DeviceCredential
 import one.rarebit.voidwhichbinds.flow.PairingFailureKind
 import one.rarebit.voidwhichbinds.flow.PairingOutcome

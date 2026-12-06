@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.core.heyarr
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * The two-site half of a want's acquisition status (`GET /api/v1/desired/{id}/acquisition`,

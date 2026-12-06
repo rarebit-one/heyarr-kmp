@@ -1,11 +1,11 @@
 package one.rarebit.heyarr.mobile.consumption
 
-import one.rarebit.heyarr.core.auth.Credential
-import one.rarebit.heyarr.core.net.HttpTransport
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.mobile.net.ProblemDetail
 import one.rarebit.heyarr.mobile.playback.ClientCapabilities
 import one.rarebit.heyarr.mobile.search.AcquireClient
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
+import one.rarebit.spaces.core.net.JsonScan
 import java.net.URLEncoder
 
 /**

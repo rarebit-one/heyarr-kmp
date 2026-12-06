@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.core.heyarr
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 
 /** `GET /api/v1/session` — what this credential is and may do. */
 data class SessionInfo(
@@ -20,7 +20,7 @@ object SessionInfoJson {
             kind = JsonScan.stringField(o, "kind") ?: "unknown",
             principalId = JsonScan.stringField(o, "principal_id"),
             scopes =
-            JsonScan.arrayOf(o, listOf("scopes"))?.let { one.rarebit.heyarr.core.net.JsonArrays.parseStrings(it) }
+            JsonScan.arrayOf(o, listOf("scopes"))?.let { one.rarebit.spaces.core.net.JsonArrays.parseStrings(it) }
                 ?: emptyList(),
             canWrite = JsonScan.boolField(o, "can_write") ?: false,
             managementAuthorized = JsonScan.boolField(o, "management_authorized") ?: false,
@@ -46,7 +46,7 @@ object ProviderJson {
                 name = JsonScan.stringField(p, "name") ?: return@mapNotNull null,
                 capabilities =
                 JsonScan.arrayOf(p, listOf("capabilities"))?.let {
-                    one.rarebit.heyarr.core.net.JsonArrays.parseStrings(it)
+                    one.rarebit.spaces.core.net.JsonArrays.parseStrings(it)
                 }
                     ?: emptyList(),
                 healthy = JsonScan.boolField(p, "healthy") ?: false,
@@ -70,7 +70,7 @@ object CapabilitiesJson {
     fun parse(body: String): Capabilities {
         val root = JsonScan.rootObject(body) ?: return Capabilities(emptyList(), emptyList())
         val available =
-            JsonScan.arrayOf(root, listOf("available"))?.let { one.rarebit.heyarr.core.net.JsonArrays.parseStrings(it) }
+            JsonScan.arrayOf(root, listOf("available"))?.let { one.rarebit.spaces.core.net.JsonArrays.parseStrings(it) }
                 ?: emptyList()
         val holders = JsonScan.objectsOf(root, listOf("holders")).map { h ->
             CapabilityHolder(

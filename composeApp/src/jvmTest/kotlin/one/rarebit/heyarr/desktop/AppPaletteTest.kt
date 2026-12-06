@@ -2,7 +2,6 @@ package one.rarebit.heyarr.desktop
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.theme.MediaType
 import one.rarebit.heyarr.desktop.open.BlobDownloader
 import one.rarebit.heyarr.desktop.open.DownloadResult
@@ -24,6 +23,7 @@ import one.rarebit.heyarr.desktop.ui.Route
 import one.rarebit.heyarr.ui.theme.ActivePalette
 import one.rarebit.heyarr.ui.theme.Appearance
 import one.rarebit.heyarr.ui.theme.Palette
+import one.rarebit.spaces.core.auth.Credential
 import org.jetbrains.skia.Bitmap
 import java.io.File
 import java.nio.file.Files

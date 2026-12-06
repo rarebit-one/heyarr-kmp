@@ -8,12 +8,9 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.mcp.McpTransportException
 import one.rarebit.heyarr.core.mcp.SsdpResponse
 import one.rarebit.heyarr.core.mcp.SsdpScanner
-import one.rarebit.heyarr.core.net.HttpResponse
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.desktop.heyarr.HeyarrApi
 import one.rarebit.heyarr.desktop.open.BlobDownloader
 import one.rarebit.heyarr.desktop.open.DownloadResult
@@ -27,6 +24,9 @@ import one.rarebit.heyarr.desktop.settings.DesktopConfig
 import one.rarebit.heyarr.desktop.settings.InMemorySettingsStore
 import one.rarebit.heyarr.desktop.state.AppSession
 import one.rarebit.heyarr.desktop.state.Connection
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpResponse
+import one.rarebit.spaces.core.net.HttpTransport
 import java.io.File
 import java.io.IOException
 import kotlin.test.Test

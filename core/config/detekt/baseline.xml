@@ -3,58 +3,20 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ComplexCondition:Continue.kt$ContinueJson$j &lt; json.length &amp;&amp; (json[j].isDigit() || json[j] == '.' || json[j] == '-' || json[j] == '+' || json[j] == 'e' || json[j] == 'E')</ID>
-    <ID>ComplexCondition:JsonScan.kt$JsonScan$i &lt; json.length &amp;&amp; (json[i] == ' ' || json[i] == '\t' || json[i] == '\n' || json[i] == '\r' || json[i] == ':')</ID>
-    <ID>ComplexCondition:JsonScan.kt$JsonScan$j &lt; json.length &amp;&amp; (json[j] == ' ' || json[j] == '\t' || json[j] == '\n' || json[j] == '\r')</ID>
-    <ID>ComplexCondition:JsonScan.kt$JsonScan$j &lt; obj.length &amp;&amp; (obj[j] == ' ' || obj[j] == '\t' || obj[j] == '\n' || obj[j] == '\r' || obj[j] == ':')</ID>
     <ID>ComplexCondition:Series.kt$Series$mime != null &amp;&amp; (mime.startsWith("image/") || mime.startsWith("text/") || mime == "application/xml")</ID>
     <ID>CyclomaticComplexMethod:Continue.kt$ContinueJson$fun parse(obj: String): ContinueEntry?</ID>
     <ID>CyclomaticComplexMethod:ExternalMetadata.kt$ExternalMetadata$private suspend fun resolve(key: MetaKey): ExternalMeta?</ID>
-    <ID>CyclomaticComplexMethod:JsonScan.kt$JsonScan$fun stringMap(json: String, key: String): Map&lt;String, String&gt;</ID>
-    <ID>CyclomaticComplexMethod:JsonScan.kt$JsonScan$private fun topLevelKey(json: String, key: String): Int?</ID>
-    <ID>CyclomaticComplexMethod:JsonWrite.kt$JsonWrite$@Suppress("UNCHECKED_CAST") private fun writeValue(sb: StringBuilder, v: Any?)</ID>
     <ID>CyclomaticComplexMethod:McpModels.kt$SatisfactionJson$fun parse(body: String): Satisfaction?</ID>
     <ID>CyclomaticComplexMethod:McpModels.kt$SearchHitsJson$fun parse(body: String): SearchHits</ID>
     <ID>CyclomaticComplexMethod:SearchGrouping.kt$SearchGrouping$fun group( segments: Map&lt;MediaType, Segment&gt;, episodes: Segment, sources: Segment, filter: SearchFilter = SearchFilter.ALL, ): List&lt;SearchSection&gt;</ID>
-    <ID>LongParameterList:Blake3.kt$Blake3$(s: IntArray, a: Int, b: Int, c: Int, d: Int, mx: Int, my: Int)</ID>
     <ID>LongParameterList:Fixtures.kt$Fixtures$(id: String, type: String, title: String, year: Int?, art: Boolean = false, attrs: String = "{}")</ID>
     <ID>LoopWithTooManyJumpStatements:ExternalMetadata.kt$ExternalMetadata$for</ID>
-    <ID>LoopWithTooManyJumpStatements:JsonScan.kt$JsonScan$for</ID>
-    <ID>LoopWithTooManyJumpStatements:JsonScan.kt$JsonScan$while</ID>
     <ID>LoopWithTooManyJumpStatements:Variants.kt$Variants$for</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$0xFF</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$0xFFFFFFFFL</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$10</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$11</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$12</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$13</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$14</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$15</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$16</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$24</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$3</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$32</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$4</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$5</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$6</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$7</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$8</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3$9</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3.ChunkState$8</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3.Hasher$54</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3.Output$0xFF</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3.Output$4</ID>
-    <ID>MagicNumber:Blake3.kt$Blake3.Output$8</ID>
     <ID>MagicNumber:Continue.kt$ContinueEntry$100.0</ID>
     <ID>MagicNumber:Continue.kt$ContinueEntry$3600</ID>
     <ID>MagicNumber:Continue.kt$ContinueEntry$60</ID>
     <ID>MagicNumber:ExternalMetadata.kt$ExternalMetadata$32</ID>
     <ID>MagicNumber:ExternalMetadata.kt$ExternalParsers$400</ID>
-    <ID>MagicNumber:HttpTransport.kt$HttpTransport$405</ID>
-    <ID>MagicNumber:JsonEscapes.kt$JsonEscapes$16</ID>
-    <ID>MagicNumber:JsonEscapes.kt$JsonEscapes$5</ID>
-    <ID>MagicNumber:JsonEscapes.kt$JsonEscapes$6</ID>
-    <ID>MagicNumber:JsonWrite.kt$JsonWrite$16</ID>
-    <ID>MagicNumber:JsonWrite.kt$JsonWrite$4</ID>
     <ID>MagicNumber:LandscapeArtwork.kt$LandscapeArtwork$1.5</ID>
     <ID>MagicNumber:LandscapeArtwork.kt$LandscapeArtwork$16.0</ID>
     <ID>MagicNumber:LandscapeArtwork.kt$LandscapeArtwork$640</ID>
@@ -92,10 +54,6 @@
     <ID>MayBeConst:Fixtures.kt$Fixtures$val playback = """{"elapsed_seconds":1425,"duration_seconds":5520,"playing":true,"renderer":"Living room TV","state":"PLAYING","title":"Yellowstone — S04E02 Phantom Pain"}"""</ID>
     <ID>MayBeConst:Fixtures.kt$Fixtures$val profiles = """{"items":[ {"id":"qp-archival","name":"archival","description":"Keep the best there is. Never terminal: there is no condition under which this profile stops looking for something better.","content_types":["movie","series"]}, {"id":"qp-everyday","name":"everyday","description":"A laptop or a tablet. Accepts 720p and up and is finished at 1080p — smaller files, reached sooner.","content_types":["movie","series"]}, {"id":"qp-living","name":"living-room","description":"The big screen. Accepts 1080p and up, prefers HEVC/HDR/surround, finished at a 2160p remux."} ]}"""</ID>
     <ID>MayBeConst:Fixtures.kt$Fixtures$val renderers = """{"renderers":[{"udn":"uuid:1e055177","name":"Bookshelf speaker-1f2e","manufacturer":"Acme","model":"Bookshelf 2","location":"http://192.0.2.69:45317/x.xml"},{"udn":"uuid:tv","name":"Living room TV","manufacturer":"Samsung","model":"QN85BA 55"}]}"""</ID>
-    <ID>NestedBlockDepth:Blake3.kt$Blake3.Output$fun rootBytes(outLen: Int): ByteArray</ID>
-    <ID>NestedBlockDepth:JsonArrays.kt$JsonArrays$fun parseStrings(array: String): List&lt;String&gt;</ID>
-    <ID>NestedBlockDepth:JsonScan.kt$JsonScan$fun sliceBalanced(s: String, start: Int, open: Char, close: Char): String?</ID>
-    <ID>NestedBlockDepth:JsonScan.kt$JsonScan$private fun topLevelKey(json: String, key: String): Int?</ID>
     <ID>ReturnCount:Continue.kt$ContinueJson$fun parse(obj: String): ContinueEntry?</ID>
     <ID>ReturnCount:Continue.kt$ContinueJson$private fun doubleField(json: String, key: String): Double?</ID>
     <ID>ReturnCount:Discovery.kt$NodeDiscovery$fun discover(manual: String? = null): DiscoveredServer</ID>
@@ -108,13 +66,6 @@
     <ID>ReturnCount:ExternalMetadata.kt$ExternalParsers$fun openLibrary(body: String): ExternalMeta?</ID>
     <ID>ReturnCount:ExternalMetadata.kt$ExternalParsers$fun wikipedia(body: String): ExternalMeta?</ID>
     <ID>ReturnCount:ExternalMetadata.kt$ExternalParsers$fun yearAgrees(text: String?, year: Int?): Boolean</ID>
-    <ID>ReturnCount:JsonEscapes.kt$JsonEscapes$fun append(sb: StringBuilder, json: String, i: Int): Int</ID>
-    <ID>ReturnCount:JsonScan.kt$JsonScan$fun arrayOf(body: String, keys: List&lt;String&gt;): String?</ID>
-    <ID>ReturnCount:JsonScan.kt$JsonScan$fun doubleField(json: String, key: String): Double?</ID>
-    <ID>ReturnCount:JsonScan.kt$JsonScan$fun longField(json: String, key: String): Long?</ID>
-    <ID>ReturnCount:JsonScan.kt$JsonScan$fun objectAt(json: String, key: String): String?</ID>
-    <ID>ReturnCount:JsonScan.kt$JsonScan$fun stringField(json: String, key: String): String?</ID>
-    <ID>ReturnCount:JsonScan.kt$JsonScan$fun stringMap(json: String, key: String): Map&lt;String, String&gt;</ID>
     <ID>ReturnCount:McpModels.kt$SatisfactionJson$fun parse(body: String): Satisfaction?</ID>
     <ID>ReturnCount:RestModels.kt$CandidateJson$fun parse(body: String): CandidateList?</ID>
     <ID>ReturnCount:Series.kt$Series$fun seasonOfLabel(label: String?): Int?</ID>
@@ -124,7 +75,6 @@
     <ID>ThrowsCount:McpClient.kt$McpClient$fun parse(tool: String, status: Int, body: String): McpOutcome</ID>
     <ID>TooGenericExceptionCaught:McpClient.kt$McpClient$e: Exception</ID>
     <ID>TooManyFunctions:ExternalMetadata.kt$ExternalMetadata</ID>
-    <ID>TooManyFunctions:JsonScan.kt$JsonScan</ID>
     <ID>TooManyFunctions:Series.kt$Series</ID>
   </CurrentIssues>
 </SmellBaseline>

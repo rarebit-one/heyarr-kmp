@@ -3,7 +3,6 @@ package one.rarebit.heyarr.mobile.reader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.mobile.personalstate.FakeDeviceKey
 import one.rarebit.heyarr.mobile.personalstate.FakeServer
 import one.rarebit.heyarr.mobile.personalstate.IdentityCrypto
@@ -11,6 +10,7 @@ import one.rarebit.heyarr.mobile.personalstate.InMemorySpaceRegistry
 import one.rarebit.heyarr.mobile.personalstate.PersonalStateClient
 import one.rarebit.heyarr.mobile.personalstate.PersonalStateCoordinator
 import one.rarebit.heyarr.mobile.personalstate.SpaceSession
+import one.rarebit.spaces.core.auth.Credential
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -5,8 +5,8 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import okhttp3.OkHttpClient
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.mobile.net.AuthInterceptor
+import one.rarebit.spaces.core.auth.Credential
 
 /**
  * The bridge from a [PlaybackTarget] to a Media3 [DataSource.Factory] that streams the

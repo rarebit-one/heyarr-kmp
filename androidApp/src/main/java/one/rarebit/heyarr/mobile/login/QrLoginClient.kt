@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.mobile.login
 
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.mobile.net.VoidbindTransportAdapter
+import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.net.WebLoginClient
 import one.rarebit.voidwhichbinds.net.HttpTransport as VoidbindHttpTransport
 

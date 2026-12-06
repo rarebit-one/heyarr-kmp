@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.desktop
 
 import com.sun.net.httpserver.HttpServer
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.desktop.cast.CastMediaRelay
 import one.rarebit.heyarr.desktop.playback.AuthenticatedMediaProxy
+import one.rarebit.spaces.core.auth.Credential
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress

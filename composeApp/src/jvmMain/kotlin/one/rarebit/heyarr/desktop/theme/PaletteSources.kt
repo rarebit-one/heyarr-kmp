@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.desktop.theme
 
 import androidx.compose.ui.graphics.Color
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.ui.theme.Contrast
 import one.rarebit.heyarr.ui.theme.SystemColors
+import one.rarebit.spaces.core.net.JsonScan
 import java.nio.file.Files
 import java.nio.file.Path
 

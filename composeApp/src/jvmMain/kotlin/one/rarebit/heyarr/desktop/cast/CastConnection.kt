@@ -1,8 +1,8 @@
 package one.rarebit.heyarr.desktop.cast
 
-import one.rarebit.heyarr.core.mcp.JsonWrite
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.core.playback.HlsPresentation
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.SecureRandom

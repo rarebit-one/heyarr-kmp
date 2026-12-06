@@ -1,9 +1,9 @@
 package one.rarebit.heyarr.desktop.library
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.library.Variants
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.core.theme.MediaType
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
 import java.net.URLEncoder
 
 data class WorksListOptions(

@@ -2,10 +2,10 @@ package one.rarebit.heyarr.desktop
 
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.desktop.open.DownloadResult
 import one.rarebit.heyarr.desktop.open.JdkBlobDownloader
 import one.rarebit.heyarr.desktop.state.ArtworkLoader
+import one.rarebit.spaces.core.auth.Credential
 import java.net.InetSocketAddress
 import java.nio.file.Files
 import java.util.concurrent.LinkedBlockingQueue

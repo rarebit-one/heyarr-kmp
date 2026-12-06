@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.desktop.device
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.desktop.login.DeviceEnroller
+import one.rarebit.spaces.core.auth.Credential
 
 /**
  * The real desktop [DeviceEnroller] — replaces [DeviceEnroller.NotEnrolled]. It reports

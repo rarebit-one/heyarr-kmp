@@ -14,7 +14,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import one.rarebit.heyarr.core.auth.ClientMode
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.auth.ProbeVerdict
 import one.rarebit.heyarr.core.auth.mode
 import one.rarebit.heyarr.core.heyarr.QualityProfile
@@ -35,6 +34,7 @@ import one.rarebit.heyarr.mobile.heyarr.HeyarrApi
 import one.rarebit.heyarr.mobile.heyarr.McpResult
 import one.rarebit.heyarr.mobile.settings.SettingsStore
 import one.rarebit.heyarr.ui.theme.Appearance
+import one.rarebit.spaces.core.auth.Credential
 import one.rarebit.voidwhichbinds.AuthenticationRequiredException
 
 /** Whether heyarr can be reached right now — drives the offline banner. */

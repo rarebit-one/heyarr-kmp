@@ -35,7 +35,7 @@ import java.util.Collections
  */
 class ArtworkLoader(
     private val baseUrl: () -> String,
-    private val credential: () -> one.rarebit.heyarr.core.auth.Credential,
+    private val credential: () -> one.rarebit.spaces.core.auth.Credential,
     private val cacheDir: File = defaultCacheDir(),
     maxInMemory: Int = 160,
     parallelism: Int = 6,
@@ -116,7 +116,7 @@ class ArtworkLoader(
         }
 
         /** A loader that never fetches — for tests and screenshots. */
-        val NONE = ArtworkLoader({ "" }, { one.rarebit.heyarr.core.auth.Credential.Guest }, fetcher = { null })
+        val NONE = ArtworkLoader({ "" }, { one.rarebit.spaces.core.auth.Credential.Guest }, fetcher = { null })
     }
 }
 

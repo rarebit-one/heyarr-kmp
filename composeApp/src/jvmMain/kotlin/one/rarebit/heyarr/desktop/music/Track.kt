@@ -1,8 +1,8 @@
 package one.rarebit.heyarr.desktop.music
 
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.core.playback.CopyFile
 import one.rarebit.heyarr.desktop.library.PrimaryAsset
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * One asset of a work — heyarr-core `WorkAsset` from `GET /api/v1/works/{id}/assets`

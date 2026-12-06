@@ -74,9 +74,9 @@ class OpenApiContractTest {
             "RenderCapabilitiesJson" to listOf("POST /api/v1/render/capabilities"),
             "ConsumptionClient" to listOf("POST /api/v1/consumption/sessions", "POST /api/v1/devices"),
             "EnrolClient" to listOf("POST /enrol", "#Problem"),
-            // + #Problem: pushChange reads a refusal's `code` (change_key_epoch_mismatch, heyarr-core#712).
-            // + confirm: confirmBlobs reads each upload's answer (ADR-0096 amendment, heyarr-core#714).
-            "VaultSpaceClient" to SPACES + "#Problem" + "POST /api/v1/vault/blobs/confirm",
+            // VaultSpaceClient (SPACES + #Problem + POST /api/v1/vault/blobs/confirm) moved, unchanged,
+            // to rarebit-one/spaces-kmp's vault-client with the rest of the space client; its key reads
+            // are no longer in this repo's sources, so they are no longer mapped here.
             "PersonalStateClient" to SPACES,
             "EncryptedChange" to listOf("#EncryptedChange"),
             "EncryptedSnapshot" to listOf("#EncryptedSnapshot"),

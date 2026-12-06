@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.core.playback
 
-import one.rarebit.heyarr.core.mcp.JsonWrite
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 
 /**
  * What a resume point is about: one file (an episode, one copy of a film), the work it

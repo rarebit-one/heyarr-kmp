@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.mobile.playback
 
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.playback.StreamStart
+import one.rarebit.spaces.core.auth.Credential
 
 /**
  * Everything a player needs to start streaming one item: WHERE the bytes are, WHICH

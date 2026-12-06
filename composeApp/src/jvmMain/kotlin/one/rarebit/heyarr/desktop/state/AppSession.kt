@@ -16,7 +16,6 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import one.rarebit.heyarr.core.auth.ClientMode
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.auth.ProbeVerdict
 import one.rarebit.heyarr.core.auth.mode
 import one.rarebit.heyarr.core.discovery.DiscoveredServer
@@ -28,7 +27,6 @@ import one.rarebit.heyarr.core.heyarr.QualityProfiles
 import one.rarebit.heyarr.core.mcp.McpError
 import one.rarebit.heyarr.core.mcp.McpRefusedException
 import one.rarebit.heyarr.core.mcp.McpTransportException
-import one.rarebit.heyarr.core.net.HttpTransport
 import one.rarebit.heyarr.core.playback.Copies
 import one.rarebit.heyarr.core.playback.CopyChoice
 import one.rarebit.heyarr.core.playback.QualityPreference
@@ -66,6 +64,8 @@ import one.rarebit.heyarr.desktop.settings.SettingsStore
 import one.rarebit.heyarr.desktop.settings.SiteDefaults
 import one.rarebit.heyarr.desktop.ui.Route
 import one.rarebit.heyarr.ui.theme.Appearance
+import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpTransport
 
 /** Whether heyarr can be reached right now — drives the offline banner. */
 enum class Connection {

@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.desktop.login
 
-import one.rarebit.heyarr.core.auth.Credential
+import one.rarebit.spaces.core.auth.Credential
 
 /**
  * The login seam — now framed as the **"Sign in to save" enrol upgrade** over the

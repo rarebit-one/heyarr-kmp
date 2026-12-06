@@ -1,7 +1,7 @@
 package one.rarebit.heyarr.core.heyarr
 
-import one.rarebit.heyarr.core.net.JsonScan
 import one.rarebit.heyarr.core.playback.clockLabel
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * One row of the node's continue rail — `GET /api/v1/consumption/continue` (ADR-0075):

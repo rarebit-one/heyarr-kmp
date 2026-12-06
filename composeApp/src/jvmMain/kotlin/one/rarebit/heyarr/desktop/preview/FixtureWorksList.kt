@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.desktop.preview
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 import java.net.URI
 import java.net.URLDecoder
 

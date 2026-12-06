@@ -3,13 +3,13 @@ package one.rarebit.heyarr.mobile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import one.rarebit.heyarr.core.auth.Credential
 import one.rarebit.heyarr.core.playback.InMemoryResumeStore
 import one.rarebit.heyarr.core.playback.ResumeItem
 import one.rarebit.heyarr.core.playback.ResumePoint
 import one.rarebit.heyarr.mobile.cast.CastGate
 import one.rarebit.heyarr.mobile.playback.NowPlaying
 import one.rarebit.heyarr.mobile.playback.PlaybackCoordinator
+import one.rarebit.spaces.core.auth.Credential
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

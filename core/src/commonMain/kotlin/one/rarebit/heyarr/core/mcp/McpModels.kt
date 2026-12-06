@@ -1,6 +1,6 @@
 package one.rarebit.heyarr.core.mcp
 
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
 
 /**
  * One line of a quality-profile verdict — heyarr-core's `Reason` — as every scoring
