@@ -15,8 +15,9 @@ aboutlibraries = "15.3.0"
 compose-multiplatform = "1.12.2"
 # void-which-binds-kmp's published client (GitHub Packages — see settings.gradle.kts). ONE
 # version for every module: :core puts it on each consumer's runtime classpath anyway, so a lower pin in a
-# module only compiles against an API the app does not run with.
-void-which-binds-client = "0.12.0"
+# module only compiles against an API the app does not run with. void-which-binds-custody-android
+# (:androidApp's device custody) is published from the same tag at the same version.
+void-which-binds-client = "0.13.0"
 # rarebit-one/spaces-kmp (GitHub Packages): the wire layer (HttpTransport + JdkHttpTransport,
 # JsonScan / JsonWrite, Credential, Blake3) and the trusted space client (SpaceOpen, SpaceKeyring,
 # SnapshotEnvelope, PersonalStateId, VaultSpaceClient) this repo published as
@@ -49,6 +50,7 @@ detektKotlin = "2.0.21"
 
 [libraries]
 void-which-binds-client = { module = "one.rarebit.voidwhichbinds:void-which-binds-client", version.ref = "void-which-binds-client" }
+void-which-binds-custody-android = { module = "one.rarebit.voidwhichbinds:void-which-binds-custody-android", version.ref = "void-which-binds-client" }
 spaces-core = { module = "one.rarebit.spaces:core", version.ref = "spaces" }
 spaces-vault-client = { module = "one.rarebit.spaces:vault-client", version.ref = "spaces" }
 cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography" }
@@ -81,7 +83,6 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version = "2.8.6" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version = "2.8.6" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version = "2.10.2" }
-androidx-biometric = { module = "androidx.biometric:biometric", version = "1.1.0" }
 androidx-fragment = { module = "androidx.fragment:fragment", version = "1.9.1" }
 androidx-fragment-testing = { module = "androidx.fragment:fragment-testing", version = "1.9.1" }
 androidx-fragment-testing-manifest = { module = "androidx.fragment:fragment-testing-manifest", version = "1.9.1" }

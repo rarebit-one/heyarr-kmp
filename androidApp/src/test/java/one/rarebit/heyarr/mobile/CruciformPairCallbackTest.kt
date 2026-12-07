@@ -1,7 +1,8 @@
 package one.rarebit.heyarr.mobile
 
-import one.rarebit.heyarr.mobile.device.CruciformPairCallback
-import one.rarebit.heyarr.mobile.device.PairDeepLink
+import one.rarebit.voidwhichbinds.custody.android.CruciformPairCallback
+import one.rarebit.voidwhichbinds.custody.android.CustodyProfile
+import one.rarebit.voidwhichbinds.custody.android.PairDeepLink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -60,11 +61,15 @@ class CruciformPairCallbackTest {
     fun routesTheDoneLanding() {
         assertEquals(
             PairDeepLink.Done("sessA"),
-            PairDeepLink.route(PairDeepLink.ACTION_VIEW, "heyarr-mobile://pair-done?session=sessA"),
+            PairDeepLink.route(
+                CustodyProfile.HEYARR,
+                PairDeepLink.ACTION_VIEW,
+                "heyarr-mobile://pair-done?session=sessA",
+            ),
         )
         assertEquals(
             PairDeepLink.Done(null),
-            PairDeepLink.route(PairDeepLink.ACTION_VIEW, "heyarr-mobile://pair-done"),
+            PairDeepLink.route(CustodyProfile.HEYARR, PairDeepLink.ACTION_VIEW, "heyarr-mobile://pair-done"),
         )
     }
 
@@ -72,11 +77,21 @@ class CruciformPairCallbackTest {
     fun theDoneLandingDoesNotStealTheInviteRoute() {
         // `pair-done` shares the `//pair` prefix; the invite route must still win for a
         // real invite, and `pair-done` must not be read as an invite with no `invite=`.
-        val invite = PairDeepLink.route(PairDeepLink.ACTION_VIEW, "heyarr-mobile://pair?invite=voidbind%3Apair%3Fv%3D3")
+        val invite = PairDeepLink.route(
+            CustodyProfile.HEYARR,
+            PairDeepLink.ACTION_VIEW,
+            "heyarr-mobile://pair?invite=voidbind%3Apair%3Fv%3D3",
+        )
         assertTrue(invite is PairDeepLink.Invalid || invite is PairDeepLink.Invite)
         assertTrue(
-            PairDeepLink.route(PairDeepLink.ACTION_VIEW, "heyarr-mobile://pair-done?session=x") is PairDeepLink.Done,
+            PairDeepLink.route(
+                CustodyProfile.HEYARR,
+                PairDeepLink.ACTION_VIEW,
+                "heyarr-mobile://pair-done?session=x",
+            ) is PairDeepLink.Done,
         )
-        assertNull(PairDeepLink.route(PairDeepLink.ACTION_VIEW, "heyarr-mobile://pair-donex?session=x"))
+        assertNull(
+            PairDeepLink.route(CustodyProfile.HEYARR, PairDeepLink.ACTION_VIEW, "heyarr-mobile://pair-donex?session=x"),
+        )
     }
 }

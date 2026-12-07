@@ -1,9 +1,11 @@
 package one.rarebit.heyarr.mobile.personalstate
 
-import one.rarebit.heyarr.mobile.device.DeviceKeyring
 import one.rarebit.spaces.core.auth.Credential
 import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.Membership
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyring
+import one.rarebit.voidwhichbinds.custody.android.KeyringDeviceEncKey
+import one.rarebit.voidwhichbinds.custody.android.parseX25519Recipient
 
 /**
  * Builds this device's [PersonalStateCoordinator] for a node + credential, and works out

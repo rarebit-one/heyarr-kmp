@@ -134,12 +134,13 @@ androidApp/src/main/java/one/rarebit/heyarr/mobile/
                 DLNA renderers stay in ui/screens/CastScreen; the two share no model
   reader/       ReaderActivity (Readium 3: EPUB / PDF / comic) + ReaderHttp + ReadingPositionStore/Sync · ReaderAsset (formats)
   consumption/  ConsumptionClient · DeviceIdStore · ProgressReporter + ConsumptionReporter
-  personalstate/ the M9 engine (ids via `:core`'s PersonalStateId, the four CRDTs, SpaceCrypto, PersonalStateClient, SpaceSession,
+  personalstate/ the M9 engine (ids via `:core`'s PersonalStateId, the four CRDTs, PersonalStateClient, SpaceSession (app code: its wire
+                differs from Mnemosyne's, void-which-binds-kmp#156), SpaceCrypto from the custody library,
                 SpaceRegistry, PersonalStateCoordinator)
   playlist/     PersonalActionsViewModel (star / add-to-playlist / record play + the Home rows) · PlaylistScreens (restyled)
                 + PlaylistViewModels + AddToPlaylistDialog
   settings/     SettingsStore (base URL, profile, appearance prefs; in-memory for tests)
-  auth/ device/ login/ net/  unchanged: Credential · DeviceKeyring + pairing · QR login · HttpTransport/OkHttp, JsonScan +
+  auth/ device/ login/ net/  Credential · pairing over void-which-binds-custody-android's DeviceKeyring (CustodyProfile.HEYARR) · QR login · HttpTransport/OkHttp, JsonScan +
                 JsonEscapes + JsonWrite (the hand-rolled JSON stance — no serialization library on the wire)
 androidApp/src/test/… pure-JVM unit tests (no Android runtime) — including the desktop's MediaThemeTest (table + AA contrast),
                 McpClientTest, McpModelsTest (rule codes verbatim, the typed door over the fixtures), FollowedSourceFeedMappingTest,

@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import one.rarebit.heyarr.mobile.device.CruciformAnnouncer
 import one.rarebit.heyarr.mobile.device.EnrolClient
 import one.rarebit.heyarr.mobile.device.InMemoryPendingPairingStore
 import one.rarebit.heyarr.mobile.device.PairingCoordinator
@@ -17,6 +16,7 @@ import one.rarebit.heyarr.mobile.device.PairingState
 import one.rarebit.heyarr.mobile.device.PairingSteps
 import one.rarebit.heyarr.mobile.device.PendingPairing
 import one.rarebit.voidwhichbinds.Invite
+import one.rarebit.voidwhichbinds.custody.android.CruciformAnnouncer
 import one.rarebit.voidwhichbinds.flow.PairingFailureKind
 import one.rarebit.voidwhichbinds.flow.PairingOutcome
 import org.junit.Assert.assertEquals

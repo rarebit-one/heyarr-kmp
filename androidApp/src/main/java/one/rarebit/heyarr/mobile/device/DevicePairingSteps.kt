@@ -6,6 +6,7 @@ import one.rarebit.spaces.core.auth.Credential
 import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.voidwhichbinds.KeyRef
 import one.rarebit.voidwhichbinds.auth.PossessionProof
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyring
 import one.rarebit.voidwhichbinds.flow.DevicePairing
 import one.rarebit.voidwhichbinds.flow.PairingFailureKind
 import one.rarebit.voidwhichbinds.flow.PairingOutcome

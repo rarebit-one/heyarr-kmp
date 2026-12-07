@@ -27,6 +27,10 @@ also ships the `void-which-binds-client` library.
   no longer a member drops its credential and shows `EnrolUiState.Removed`.
 - **The signing key's 1-hour user-auth window is baked in at key creation.** Changing it means
   a new keystore alias (today `heyarr-device.authorising`) and a one-time re-enrol (Path A).
+- **Device custody is the shared `void-which-binds-custody-android`, under `CustodyProfile.HEYARR`**
+  (void-which-binds-kmp#156). The profile's state dir, alias, wrap prefix and `heyarr-mobile`
+  scheme, the `applicationId` and the manifest's pairing filters + `rp.pair_scheme` are what every
+  enrolled phone holds; `CustodyIdentityTest` pins them. Never derive them or add a local copy.
 - **Pairing runs in the app-scoped `device/PairingCoordinator`, not the ViewModel.** It lives in
   `HeyarrApp.pairing` with a foreground service, so switching to Cruciform on the same phone
   cannot kill the relay poll. `AppViewModel` only projects its state.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 11 and below (android:fullBackupContent): the same exclusions as
+  data_extraction_rules.xml, which see. Everything else is still backed up.
+-->
+<full-backup-content>
+    <exclude domain="file" path="heyarr-device.vwb" />
+    <exclude domain="file" path="void-which-binds" />
+    <exclude domain="sharedpref" path="custody-health.xml" />
+    <exclude domain="file" path="heyarr-device" />
+</full-backup-content>

@@ -16,9 +16,6 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import one.rarebit.heyarr.mobile.device.CruciformAnnouncer
-import one.rarebit.heyarr.mobile.device.CruciformPairCallback
-import one.rarebit.heyarr.mobile.device.DeviceKeyring
 import one.rarebit.heyarr.mobile.device.DevicePairingSteps
 import one.rarebit.heyarr.mobile.device.HandoffLauncher
 import one.rarebit.heyarr.mobile.device.PairingCoordinator
@@ -33,6 +30,9 @@ import one.rarebit.heyarr.mobile.login.holdsProcess
 import one.rarebit.heyarr.mobile.net.OkHttpTransport
 import one.rarebit.heyarr.mobile.net.OkHttpVoidbindTransport
 import one.rarebit.heyarr.mobile.net.RedirectNoStoreInterceptor
+import one.rarebit.voidwhichbinds.custody.android.CruciformAnnouncer
+import one.rarebit.voidwhichbinds.custody.android.CruciformPairCallback
+import one.rarebit.voidwhichbinds.custody.android.DeviceKeyring
 
 /**
  * The process-wide holders. The one that matters is [pairing]: the join → handshake

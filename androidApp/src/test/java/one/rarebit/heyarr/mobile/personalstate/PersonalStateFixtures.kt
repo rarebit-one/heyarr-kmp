@@ -3,6 +3,8 @@ package one.rarebit.heyarr.mobile.personalstate
 import one.rarebit.spaces.core.net.HttpResponse
 import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.voidwhichbinds.custody.android.DeviceEncKey
+import one.rarebit.voidwhichbinds.custody.android.SpaceCrypto
 import java.util.Base64
 
 /**

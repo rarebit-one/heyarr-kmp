@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ backup and device-to-device transfer (android:dataExtractionRules).
+
+  Everything heyarr backed up before still is: with only <exclude> rules, the rest of the app's
+  data stays included, as it was under plain allowBackup="true".
+
+  Left out: this phone's device custody (void-which-binds-custody-android). Its sealed keys live in
+  the AndroidKeyStore, which never travels, so a copy of these files on another phone can only
+  open as "device key gone" (CustodyLostException) and make the user set the device up again:
+    - heyarr-device.vwb/  : CustodyProfile.HEYARR's state dir (the sealed X25519 key, the admission,
+                            the membership replica, the recovery recipient)
+    - void-which-binds/   : the client library's sealed signing seed
+    - custody-health.xml  : how long this phone's keys have been unavailable (CustodyFailureLog)
+    - heyarr-device/      : the gen1 state dir an upgraded phone may still hold; never read, so
+                            never worth carrying to another phone
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="heyarr-device.vwb" />
+        <exclude domain="file" path="void-which-binds" />
+        <exclude domain="sharedpref" path="custody-health.xml" />
+        <exclude domain="file" path="heyarr-device" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="heyarr-device.vwb" />
+        <exclude domain="file" path="void-which-binds" />
+        <exclude domain="sharedpref" path="custody-health.xml" />
+        <exclude domain="file" path="heyarr-device" />
+    </device-transfer>
+</data-extraction-rules>
