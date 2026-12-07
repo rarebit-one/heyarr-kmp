@@ -7,4 +7,5 @@
     <exclude domain="file" path="heyarr-device.vwb" />
     <exclude domain="file" path="void-which-binds" />
     <exclude domain="sharedpref" path="custody-health.xml" />
+    <exclude domain="file" path="heyarr-device" />
 </full-backup-content>
