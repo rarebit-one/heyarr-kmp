@@ -50,6 +50,7 @@ import androidx.media3.common.util.UnstableApi
 import one.rarebit.heyarr.mobile.device.EnrolScreen
 import one.rarebit.heyarr.mobile.device.EnrolUiState
 import one.rarebit.heyarr.mobile.device.HandoffLauncher
+import one.rarebit.heyarr.mobile.device.PrefsCustodyFailureStore
 import one.rarebit.heyarr.mobile.login.LoginScreen
 import one.rarebit.heyarr.mobile.login.LoginUiState
 import one.rarebit.heyarr.mobile.login.VoidbindHandoff
@@ -190,7 +191,7 @@ class MainActivity : FragmentActivity() {
                     // Posters and range reads go out through the shared client and pick
                     // up the live credential here, without ever holding it themselves.
                     app.graph.authHeader.provider = { vm.liveAuthorizationHeader() }
-                    vm.attachDevice(keyring)
+                    vm.attachDevice(keyring, PrefsCustodyFailureStore(appContext))
                     // Auto-discovery: if an `_heyarr._tcp` node is on this LAN, browse against
                     // it (guest-as-default lands on the right node with no typing).
                     vm.autoDiscover()

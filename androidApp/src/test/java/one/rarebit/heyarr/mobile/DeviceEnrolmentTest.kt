@@ -277,7 +277,9 @@ class DeviceEnrolmentTest {
         enrolment.unlockDevice()
         assertEquals(EnrolUiState.Loading, enrolment.enrolState.value)
         assertTrue(host.calls.isEmpty())
-        val unenrolled = enrolledInfo.copy(certToken = null)
+        // DeviceKeyInfo is a plain class since custody-android 0.13.0: no copy().
+        val unenrolled =
+            DeviceKeyInfo(enrolledInfo.deviceKey, enrolledInfo.deviceEncKey, enrolledInfo.tier, certToken = null)
         assertFalse(runBlocking { enrolment.adoptStored(unenrolled) { error("no admission: nothing to sign") } })
     }
 }

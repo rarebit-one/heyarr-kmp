@@ -1,6 +1,7 @@
 package one.rarebit.heyarr.mobile.device
 
 import one.rarebit.voidwhichbinds.AuthenticationRequiredException
+import one.rarebit.voidwhichbinds.custody.android.CustodyLostException
 import one.rarebit.voidwhichbinds.custody.android.DeviceKeyInfo
 
 /**
@@ -37,8 +38,11 @@ object EnrolAdvance {
 
         is EnrolUiState.Enrolled, is EnrolUiState.Locked -> OnInvite.REFUSE
 
+        // Custody that cannot be used yet: the invite waits until the keys can be read again, or
+        // the user has set the device up again.
         EnrolUiState.Loading, is EnrolUiState.Joining, is EnrolUiState.CompareSas,
         is EnrolUiState.Registering, is EnrolUiState.Removed,
+        is EnrolUiState.CustodyLost, is EnrolUiState.CustodyUnavailable,
         -> OnInvite.PARK
     }
 
@@ -58,12 +62,24 @@ object EnrolAdvance {
      * [EnrolUiState.Error] that still carries the enrolled [info], so nothing reads it as
      * un-enrolled.
      */
-    fun afterAdoptFailed(info: DeviceKeyInfo?, error: Throwable): EnrolUiState =
-        if (info != null && info.isEnrolled && isLockedKey(error)) {
+    fun afterAdoptFailed(info: DeviceKeyInfo?, error: Throwable): EnrolUiState {
+        custodyProblem(error)?.let { return custodyState(it.reason, offerReset = false) }
+        return if (info != null && info.isEnrolled && isLockedKey(error)) {
             EnrolUiState.Locked(info)
         } else {
             EnrolUiState.Error(info, "could not sign with the device key: ${error.message}")
         }
+    }
+
+    /** The custody library's report in [error]'s cause chain, if it is one. */
+    fun custodyProblem(error: Throwable?): CustodyLostException? =
+        generateSequence(error) { it.cause.takeIf { c -> c !== it } }
+            .take(MAX_CAUSE_DEPTH)
+            .firstNotNullOfOrNull { it as? CustodyLostException }
+
+    /** The screen for a custody report's [reason]: lost → set up again; retryable → try again. */
+    fun custodyState(reason: CustodyLostException.Reason, offerReset: Boolean): EnrolUiState =
+        if (reason.retryable) EnrolUiState.CustodyUnavailable(reason, offerReset) else EnrolUiState.CustodyLost(reason)
 
     /**
      * True when [error] is, or was caused by, the key store's refusal to sign without a recent
@@ -106,6 +122,12 @@ object EnrolAdvance {
         is EnrolUiState.Ready -> "A device key exists; this phone is not enrolled yet."
 
         is EnrolUiState.Unprovisioned -> "No device key yet — a QR session signs this phone in."
+
+        is EnrolUiState.CustodyLost ->
+            "This phone's device key is gone. Set the device up again to pair it in; until then it browses " +
+                "as a guest."
+
+        is EnrolUiState.CustodyUnavailable -> "Can't reach this phone's device key right now. Try again in a moment."
 
         else -> null
     }

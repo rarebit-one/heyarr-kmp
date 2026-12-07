@@ -18,6 +18,7 @@ import one.rarebit.heyarr.core.discovery.NoMdnsResolver
 import one.rarebit.heyarr.core.discovery.NodeDiscovery
 import one.rarebit.heyarr.core.playback.PlaybackPreference
 import one.rarebit.heyarr.core.playback.QualityPreference
+import one.rarebit.heyarr.mobile.device.CustodyFailureStore
 import one.rarebit.heyarr.mobile.device.DeviceEnrolment
 import one.rarebit.heyarr.mobile.device.EnrolClient
 import one.rarebit.heyarr.mobile.device.EnrolUiState
@@ -127,7 +128,14 @@ class AppViewModel internal constructor(
     val transport: HttpTransport = DeviceAuthTransport(
         rawTransport,
         credential = { deviceCredential },
-        membership = { keyring?.let { MembershipOps.headerValue(it.knownOps(), it.certToken()) } },
+        // The header is advisory (the ops this device knows). When custody cannot be read right
+        // now (a CustodyLostException) it is left off rather than failing the request here: the
+        // Enrol screen reports custody, and a request that needed the ops fails the node's own way.
+        membership = {
+            keyring?.let { ring ->
+                runCatching { MembershipOps.headerValue(ring.knownOps(), ring.certToken()) }.getOrNull()
+            }
+        },
         // After a 401, before the one retry: a device that learns it was removed does not retry.
         onUnauthorized = { enrolment.refreshMembership() },
     )
@@ -454,9 +462,11 @@ class AppViewModel internal constructor(
 
     /**
      * Attach the phone's [DeviceKeyring] (needs an Activity for the biometric prompt); see
-     * [DeviceEnrolment.attachDevice].
+     * [DeviceEnrolment.attachDevice]. [custodyFailures] is where the custody library's bounded
+     * way out counts unavailable starts (SharedPreferences on the phone; in-memory by default).
      */
-    fun attachDevice(ring: DeviceKeyring) = enrolment.attachDevice(ring)
+    fun attachDevice(ring: DeviceKeyring, custodyFailures: CustodyFailureStore? = null) =
+        enrolment.attachDevice(ring, custodyFailures)
 
     /** An invite handed to us by Cruciform on this phone (the `heyarr-mobile://pair` deep link). */
     fun receiveInviteLink(inviteQr: String) = enrolment.receiveInviteLink(inviteQr)

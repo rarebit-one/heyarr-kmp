@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import one.rarebit.voidwhichbinds.custody.android.CustodyLostException
 import one.rarebit.voidwhichbinds.custody.android.DeviceKeyInfo
 import one.rarebit.voidwhichbinds.custody.android.KeyTier
 import one.rarebit.voidwhichbinds.custody.android.PairInvite
@@ -121,6 +123,22 @@ sealed interface EnrolUiState {
      * again. Nothing re-prompts by itself. [unlocking] while that prompt is up.
      */
     data class Locked(val info: DeviceKeyInfo, val unlocking: Boolean = false) : EnrolUiState
+
+    /**
+     * The custody library reports this phone's device key gone for good
+     * (`CustodyLostException`, not retryable): its keystore key was lost (a restore onto
+     * another phone, a removed lock screen) or its files are unusable. The way back is setting
+     * the device up again ([DeviceEnrolment.resetCustody]), only on the user's confirmation;
+     * meanwhile the phone browses as a guest.
+     */
+    data class CustodyLost(val reason: CustodyLostException.Reason) : EnrolUiState
+
+    /**
+     * The device keys could not be read right now (a retryable `CustodyLostException`): nothing
+     * is known to be lost, so the action is "try again". [offerReset] only once the failure has
+     * persisted ([CustodyFailureLog]), and then only behind a confirmation.
+     */
+    data class CustodyUnavailable(val reason: CustodyLostException.Reason, val offerReset: Boolean) : EnrolUiState
 
     /** [kind] classifies a pairing failure (relay unreachable vs. timed out vs. …); null for anything else. */
     data class Error(val info: DeviceKeyInfo?, val message: String, val kind: PairingFailure? = null) : EnrolUiState
@@ -232,16 +250,47 @@ fun EnrolScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(if (manage) "This device" else "Enrol this device", style = MaterialTheme.typography.headlineMedium)
+        // Setting the device up again (a custody reset) always asks first.
+        var confirmingReset by rememberSaveable { mutableStateOf(false) }
+        if (confirmingReset) {
+            AlertDialog(
+                onDismissRequest = { confirmingReset = false },
+                title = { Text("Set this device up again?") },
+                text = {
+                    Text(
+                        "This deletes this phone's device keys and its enrolment. You will pair it in again " +
+                            "as a new device; it cannot be undone.",
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmingReset = false
+                        onForget()
+                    }) { Text("Reset and set up again") }
+                },
+                dismissButton = { TextButton(onClick = { confirmingReset = false }) { Text("Cancel") } },
+            )
+        }
         val info = when (state) {
             is EnrolUiState.Ready -> state.info
+
             is EnrolUiState.Joining -> state.info
+
             is EnrolUiState.CompareSas -> state.info
+
             is EnrolUiState.Registering -> state.info
+
             is EnrolUiState.Enrolled -> state.info
+
             is EnrolUiState.Removed -> state.info
+
             is EnrolUiState.Locked -> state.info
+
             is EnrolUiState.Error -> state.info
-            EnrolUiState.Loading, EnrolUiState.Unprovisioned -> null
+
+            EnrolUiState.Loading, EnrolUiState.Unprovisioned,
+            is EnrolUiState.CustodyLost, is EnrolUiState.CustodyUnavailable,
+            -> null
         }
         if (info != null) DeviceKeyLine(info, full = manage)
         if (parkedInvite != null) ParkedInviteCard(parkedInvite, onDiscardParked)
@@ -450,6 +499,45 @@ fun EnrolScreen(
                         Button(onClick = onRetry) { Text(UNLOCK_ACTION) }
                         if (manage) OutlinedButton(onClick = onForget) { Text("Forget enrolment") }
                     }
+                }
+            }
+
+            // The custody library cannot use this phone's keys. onRetry reads them again
+            // (DeviceEnrolment.retryEnrol); onForget, on these states and only after the dialog
+            // below, sets the device up again (DeviceEnrolment.forgetDevice → resetCustody).
+            is EnrolUiState.CustodyLost -> {
+                Text(
+                    "This phone's device key is gone",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                Text(
+                    "heyarr can't use this phone's device key any more " +
+                        "(${state.reason.name.lowercase().replace('_', ' ')}). This happens when the app's data " +
+                        "was restored onto another phone or the screen lock was removed. Set the device up " +
+                        "again and pair it in as a new device; until then it browses as a guest. Remove the " +
+                        "old device from your identity on another device.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedButton(onClick = { confirmingReset = true }) { Text("Set up this device again…") }
+            }
+
+            is EnrolUiState.CustodyUnavailable -> {
+                Text("Can't reach this phone's device key", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Nothing is lost (${state.reason.name.lowercase().replace('_', ' ')}); the phone browses " +
+                        "as a guest until the key can be read again.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Button(onClick = onRetry) { Text("Try again") }
+                // The library's bounded way out: offered only once the failure has persisted.
+                if (state.offerReset) {
+                    Text(
+                        "This has kept happening for over a day. Resetting sets the device up again from " +
+                            "scratch; only do it if trying again keeps failing.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    OutlinedButton(onClick = { confirmingReset = true }) { Text("Reset this device…") }
                 }
             }
 
