@@ -62,14 +62,12 @@ object EnrolAdvance {
      * [EnrolUiState.Error] that still carries the enrolled [info], so nothing reads it as
      * un-enrolled.
      */
-    fun afterAdoptFailed(info: DeviceKeyInfo?, error: Throwable): EnrolUiState {
-        custodyProblem(error)?.let { return custodyState(it.reason, offerReset = false) }
-        return if (info != null && info.isEnrolled && isLockedKey(error)) {
+    fun afterAdoptFailed(info: DeviceKeyInfo?, error: Throwable): EnrolUiState =
+        if (info != null && info.isEnrolled && isLockedKey(error)) {
             EnrolUiState.Locked(info)
         } else {
             EnrolUiState.Error(info, "could not sign with the device key: ${error.message}")
         }
-    }
 
     /** The custody library's report in [error]'s cause chain, if it is one. */
     fun custodyProblem(error: Throwable?): CustodyLostException? =
@@ -78,8 +76,20 @@ object EnrolAdvance {
             .firstNotNullOfOrNull { it as? CustodyLostException }
 
     /** The screen for a custody report's [reason]: lost → set up again; retryable → try again. */
-    fun custodyState(reason: CustodyLostException.Reason, offerReset: Boolean): EnrolUiState =
-        if (reason.retryable) EnrolUiState.CustodyUnavailable(reason, offerReset) else EnrolUiState.CustodyLost(reason)
+    fun custodyState(reason: CustodyLostException.Reason, offerReset: Boolean, note: String? = null): EnrolUiState =
+        if (reason.retryable) {
+            EnrolUiState.CustodyUnavailable(reason, offerReset, note)
+        } else {
+            EnrolUiState.CustodyLost(reason, note)
+        }
+
+    /**
+     * Whether "set this device up again" may run in [state]: a key that is gone for good, or keys
+     * unavailable for long enough that the bounded way out offers it. Anything else, including a
+     * state that changed while the confirmation was open, never resets.
+     */
+    fun resetAllowed(state: EnrolUiState): Boolean =
+        state is EnrolUiState.CustodyLost || (state as? EnrolUiState.CustodyUnavailable)?.offerReset == true
 
     /**
      * True when [error] is, or was caused by, the key store's refusal to sign without a recent
@@ -127,7 +137,8 @@ object EnrolAdvance {
             "This phone's device key is gone. Set the device up again to pair it in; until then it browses " +
                 "as a guest."
 
-        is EnrolUiState.CustodyUnavailable -> "Can't reach this phone's device key right now. Try again in a moment."
+        is EnrolUiState.CustodyUnavailable ->
+            "Can't reach this phone's device key right now; nothing is known to be lost. Try again in a moment."
 
         else -> null
     }

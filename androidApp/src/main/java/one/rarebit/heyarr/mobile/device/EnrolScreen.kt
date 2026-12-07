@@ -131,14 +131,23 @@ sealed interface EnrolUiState {
      * the device up again ([DeviceEnrolment.resetCustody]), only on the user's confirmation;
      * meanwhile the phone browses as a guest.
      */
-    data class CustodyLost(val reason: CustodyLostException.Reason) : EnrolUiState
+    data class CustodyLost(
+        val reason: CustodyLostException.Reason,
+        /** A line under the explanation: a reset that did not finish, say. */
+        val note: String? = null,
+    ) : EnrolUiState
 
     /**
      * The device keys could not be read right now (a retryable `CustodyLostException`): nothing
      * is known to be lost, so the action is "try again". [offerReset] only once the failure has
      * persisted ([CustodyFailureLog]), and then only behind a confirmation.
      */
-    data class CustodyUnavailable(val reason: CustodyLostException.Reason, val offerReset: Boolean) : EnrolUiState
+    data class CustodyUnavailable(
+        val reason: CustodyLostException.Reason,
+        val offerReset: Boolean,
+        /** A line under the explanation: the library's own message on first key creation, or a failed reset. */
+        val note: String? = null,
+    ) : EnrolUiState
 
     /** [kind] classifies a pairing failure (relay unreachable vs. timed out vs. …); null for anything else. */
     data class Error(val info: DeviceKeyInfo?, val message: String, val kind: PairingFailure? = null) : EnrolUiState
@@ -234,6 +243,11 @@ fun EnrolScreen(
     /** `POST /enrol` again for a stored admission the node has not accepted yet. */
     onRegister: () -> Unit = {},
     /**
+     * Set this device up again (a custody reset). Called only from the confirmation dialog, and
+     * [DeviceEnrolment.resetCustody] re-checks the state before doing anything.
+     */
+    onResetCustody: () -> Unit = {},
+    /**
      * Show the device's key material and the "Forget enrolment" control — the Device page
      * under Settings. The pre-sign-in host hides both: an enrolment in progress needs
      * neither, and a registered admission signs the phone in by itself (EnrolAdvance).
@@ -250,9 +264,13 @@ fun EnrolScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(if (manage) "This device" else "Enrol this device", style = MaterialTheme.typography.headlineMedium)
-        // Setting the device up again (a custody reset) always asks first.
+        // Setting the device up again (a custody reset) always asks first, and the question only
+        // stands while this state still offers the reset: a recreation or a state change that
+        // lands anywhere else closes it, so a late "confirm" cannot reach the wrong state.
+        val resetAllowed = EnrolAdvance.resetAllowed(state)
         var confirmingReset by rememberSaveable { mutableStateOf(false) }
-        if (confirmingReset) {
+        LaunchedEffect(resetAllowed) { if (!resetAllowed) confirmingReset = false }
+        if (confirmingReset && resetAllowed) {
             AlertDialog(
                 onDismissRequest = { confirmingReset = false },
                 title = { Text("Set this device up again?") },
@@ -265,7 +283,7 @@ fun EnrolScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         confirmingReset = false
-                        onForget()
+                        onResetCustody()
                     }) { Text("Reset and set up again") }
                 },
                 dismissButton = { TextButton(onClick = { confirmingReset = false }) { Text("Cancel") } },
@@ -503,8 +521,7 @@ fun EnrolScreen(
             }
 
             // The custody library cannot use this phone's keys. onRetry reads them again
-            // (DeviceEnrolment.retryEnrol); onForget, on these states and only after the dialog
-            // below, sets the device up again (DeviceEnrolment.forgetDevice → resetCustody).
+            // (DeviceEnrolment.retryEnrol); the reset buttons open the confirmation above.
             is EnrolUiState.CustodyLost -> {
                 Text(
                     "This phone's device key is gone",
@@ -513,22 +530,28 @@ fun EnrolScreen(
                 )
                 Text(
                     "heyarr can't use this phone's device key any more " +
-                        "(${state.reason.name.lowercase().replace('_', ' ')}). This happens when the app's data " +
+                        "(${state.reason.name.lowercase().replace('_', ' ')}). This can happen when the app's data " +
                         "was restored onto another phone or the screen lock was removed. Set the device up " +
                         "again and pair it in as a new device; until then it browses as a guest. Remove the " +
                         "old device from your identity on another device.",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                state.note?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
                 OutlinedButton(onClick = { confirmingReset = true }) { Text("Set up this device again…") }
             }
 
             is EnrolUiState.CustodyUnavailable -> {
                 Text("Can't reach this phone's device key", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Nothing is lost (${state.reason.name.lowercase().replace('_', ' ')}); the phone browses " +
-                        "as a guest until the key can be read again.",
+                    "Nothing is known to be lost (${state.reason.name.lowercase().replace('_', ' ')}); the " +
+                        "phone browses as a guest until the key can be read again.",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                state.note?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
                 Button(onClick = onRetry) { Text("Try again") }
                 // The library's bounded way out: offered only once the failure has persisted.
                 if (state.offerReset) {

@@ -19,34 +19,50 @@ class InMemoryCustodyFailureStore : CustodyFailureStore {
 }
 
 /**
+ * True the first time it is asked in this process, false ever after. An app start is a new
+ * process: an Activity recreation (a rotation, a return from Cruciform) re-attaches the device but
+ * is the same start, so it must not count again.
+ */
+class OncePerProcess {
+    private val claimed = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    fun claim(): Boolean = claimed.compareAndSet(false, true)
+
+    companion object {
+        /** The one guard [CustodyFailureLog] uses on the phone: lives as long as the process. */
+        val custodyStarts = OncePerProcess()
+    }
+}
+
+/**
  * The custody library's bounded way out of a retryable failure that will not clear
- * (void-which-binds-custody-android's README, "Retry or reset"): only after at least [MIN_STARTS]
- * app starts and [MIN_AGE_MILLIS] of the keys being unavailable may the app offer an advanced
- * reset, behind an explicit confirmation. Any success forgets the run. Nothing resets on its own.
+ * (void-which-binds-custody-android's README, "Retry or reset"): only after the device keys have
+ * been unavailable in at least [MIN_STARTS] app starts, and for more than [MIN_AGE_MILLIS], may
+ * the app offer an advanced reset, behind an explicit confirmation. Reading the keys
+ * (`peek()`) and signing with them both report here, so a key that opens but will not sign still
+ * reaches the way out. Only a successful signature (or a reset) forgets the run. Nothing resets
+ * on its own.
  */
 class CustodyFailureLog(
     private val store: CustodyFailureStore,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val thisProcess: OncePerProcess = OncePerProcess.custodyStarts,
 ) {
-    /** An app start found the keys unavailable. True when a reset may now be offered. */
-    fun onStartFailure(): Boolean {
-        if (store.firstSeenMillis == 0L) store.firstSeenMillis = clock()
-        store.starts += 1
-        return persistent()
-    }
-
-    /** A later read found them unavailable too (not a new start). */
+    /** The keys were unavailable (read or sign). True when a reset may now be offered. */
     fun onFailure(): Boolean {
         if (store.firstSeenMillis == 0L) store.firstSeenMillis = clock()
+        // The first failure in a process is that app start's; later ones in it are not new starts.
+        if (thisProcess.claim()) store.starts += 1
         return persistent()
     }
 
+    /** The device key signed (or custody was reset): the run of failures is over. */
     fun clear() {
         store.firstSeenMillis = 0L
         store.starts = 0
     }
 
-    private fun persistent() = store.starts >= MIN_STARTS && clock() - store.firstSeenMillis >= MIN_AGE_MILLIS
+    private fun persistent() = store.starts >= MIN_STARTS && clock() - store.firstSeenMillis > MIN_AGE_MILLIS
 
     companion object {
         const val MIN_STARTS = 3

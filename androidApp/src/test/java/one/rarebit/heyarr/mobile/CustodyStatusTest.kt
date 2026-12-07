@@ -4,6 +4,7 @@ import one.rarebit.heyarr.mobile.device.CustodyFailureLog
 import one.rarebit.heyarr.mobile.device.EnrolAdvance
 import one.rarebit.heyarr.mobile.device.EnrolUiState
 import one.rarebit.heyarr.mobile.device.InMemoryCustodyFailureStore
+import one.rarebit.heyarr.mobile.device.OncePerProcess
 import one.rarebit.voidwhichbinds.custody.android.CustodyLostException.Reason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,7 +20,6 @@ import org.junit.Test
 class CustodyStatusTest {
     private var now = 1_000_000L
     private val store = InMemoryCustodyFailureStore()
-    private val log = CustodyFailureLog(store) { now }
 
     @Test
     fun lostReasonsSetUpAgainAndRetryableOnesRetry() {
@@ -53,27 +53,60 @@ class CustodyStatusTest {
         )
     }
 
+    /** One app start: a new process, so a new once-per-process guard over the same store. */
+    private fun start() = CustodyFailureLog(store, { now }, OncePerProcess())
+
     @Test
-    fun aResetIsOfferedOnlyAfterThreeStartsAndADay() {
-        assertFalse(log.onStartFailure())
-        assertFalse(log.onStartFailure())
-        assertFalse("three starts, but within the day", log.onStartFailure())
-        now += CustodyFailureLog.MIN_AGE_MILLIS - 1
-        assertFalse(log.onFailure())
+    fun aResetIsOfferedOnlyAfterThreeStartsAndMoreThanADay() {
+        assertFalse(start().onFailure())
+        assertFalse(start().onFailure())
+        val third = start()
+        assertFalse("three starts, but within the day", third.onFailure())
+        now += CustodyFailureLog.MIN_AGE_MILLIS
+        assertFalse("exactly a day is not more than a day", third.onFailure())
         now += 1
-        assertTrue(log.onFailure())
+        assertTrue(third.onFailure())
     }
 
     @Test
-    fun aDayAloneIsNotEnoughAndASuccessForgetsTheRun() {
-        assertFalse(log.onStartFailure())
+    fun manyFailuresInOneProcessAreOneStart() {
+        // Activity recreations (a rotation, a return from Cruciform) re-attach in the same process.
+        val process = start()
+        repeat(5) { process.onFailure() }
+        assertEquals(1, store.starts)
         now += 3 * CustodyFailureLog.MIN_AGE_MILLIS
-        assertFalse("one start, however long ago", log.onFailure())
-        repeat(2) { log.onStartFailure() }
-        assertTrue(log.onFailure())
-        log.clear()
+        assertFalse("one start, however many failures", process.onFailure())
+    }
+
+    @Test
+    fun theProcessGuardClaimsOnce() {
+        val guard = OncePerProcess()
+        assertTrue(guard.claim())
+        assertFalse(guard.claim())
+        assertFalse(guard.claim())
+    }
+
+    @Test
+    fun aSuccessForgetsTheRun() {
+        repeat(3) { start().onFailure() }
+        now += CustodyFailureLog.MIN_AGE_MILLIS + 1
+        assertTrue(start().onFailure())
+        start().clear()
         assertEquals(0L, store.firstSeenMillis)
         assertEquals(0, store.starts)
-        assertFalse(log.onStartFailure())
+        assertFalse(start().onFailure())
+    }
+
+    @Test
+    fun aResetIsAllowedOnlyWhereItIsOffered() {
+        assertTrue(EnrolAdvance.resetAllowed(EnrolUiState.CustodyLost(Reason.SIGNING_WRAP_KEY_MISSING)))
+        assertTrue(
+            EnrolAdvance.resetAllowed(EnrolUiState.CustodyUnavailable(Reason.STATE_UNAVAILABLE, offerReset = true)),
+        )
+        assertFalse(
+            EnrolAdvance.resetAllowed(EnrolUiState.CustodyUnavailable(Reason.STATE_UNAVAILABLE, offerReset = false)),
+        )
+        assertFalse(EnrolAdvance.resetAllowed(EnrolUiState.Unprovisioned))
+        assertFalse(EnrolAdvance.resetAllowed(EnrolUiState.Loading))
     }
 }

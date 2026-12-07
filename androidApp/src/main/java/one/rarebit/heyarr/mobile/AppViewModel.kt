@@ -129,11 +129,17 @@ class AppViewModel internal constructor(
         rawTransport,
         credential = { deviceCredential },
         // The header is advisory (the ops this device knows). When custody cannot be read right
-        // now (a CustodyLostException) it is left off rather than failing the request here: the
-        // Enrol screen reports custody, and a request that needed the ops fails the node's own way.
+        // now (a CustodyLostException) it is left off rather than failing the request here, and
+        // the failure goes to the Enrol screen, which shows custody lost or unavailable instead of
+        // a generic transport error. A request that needed the ops fails the node's own way.
         membership = {
             keyring?.let { ring ->
-                runCatching { MembershipOps.headerValue(ring.knownOps(), ring.certToken()) }.getOrNull()
+                runCatching { MembershipOps.headerValue(ring.knownOps(), ring.certToken()) }
+                    .onFailure {
+                        logCustody("membership header left off: ${it.message}")
+                        enrolment.reportCustodyFailure(it)
+                    }
+                    .getOrNull()
             }
         },
         // After a 401, before the one retry: a device that learns it was removed does not retry.
@@ -450,6 +456,7 @@ class AppViewModel internal constructor(
             override fun startGuestBrowsing() = this@AppViewModel.startGuestBrowsing()
             override fun signOut() = this@AppViewModel.signOut()
         },
+        log = ::logCustody,
     )
 
     /** This phone's keyring, once attached (see [attachDevice]). */
@@ -508,6 +515,17 @@ class AppViewModel internal constructor(
 
     /** Drop the stored admission (keys stay) and fall back to guest browsing. */
     fun forgetDevice() = enrolment.forgetDevice()
+
+    /**
+     * "Set this device up again", confirmed on the Enrol screen. [DeviceEnrolment.resetCustody]
+     * runs it only while the current state still offers it.
+     */
+    fun resetCustody() = enrolment.resetCustody()
+
+    // Logcat on the phone; a JVM test has no android.util.Log, so a failed log is dropped.
+    private fun logCustody(message: String) {
+        runCatching { android.util.Log.w("HeyarrCustody", message) }
+    }
 
     /** A human-readable name for the node's device registry. */
     var deviceName: String = "heyarr-mobile"

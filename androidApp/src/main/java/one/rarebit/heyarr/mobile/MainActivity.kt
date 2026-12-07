@@ -314,6 +314,7 @@ class MainActivity : FragmentActivity() {
                                     onDiscardParked = vm::discardParkedInvite,
                                     onCancelPairing = vm::cancelPairing,
                                     onRegister = vm::registerDevice,
+                                    onResetCustody = vm::resetCustody,
                                 )
                             }
                         }

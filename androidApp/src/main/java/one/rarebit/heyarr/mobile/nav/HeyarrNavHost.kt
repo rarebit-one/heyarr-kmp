@@ -685,6 +685,7 @@ fun HeyarrNavHost(
                                         modifier = content.padding(horizontal = Tokens.screenPadding),
                                         parkedInvite = parkedInvite, onDiscardParked = vm::discardParkedInvite,
                                         onCancelPairing = vm::cancelPairing, onRegister = vm::registerDevice,
+                                        onResetCustody = vm::resetCustody,
                                         manage = true,
                                     )
                                 }

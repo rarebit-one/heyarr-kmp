@@ -1,5 +1,6 @@
 package one.rarebit.heyarr.mobile.device
 
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,12 +36,15 @@ internal class DeviceEnrolment(
     /** The bare transport the public, unauthenticated membership read uses. */
     private val rawTransport: HttpTransport,
     private val host: Host,
+    /** Where a refused or ignored custody action is noted (Logcat on the phone; nowhere in tests). */
+    private val log: (String) -> Unit = {},
 ) {
     /**
      * How long the device keys have been unavailable, across app starts (the custody library's
      * bounded way out); persisted once [attachDevice] is given a store.
      */
-    private var custodyFailures = CustodyFailureLog(InMemoryCustodyFailureStore())
+    internal var custodyFailures = CustodyFailureLog(InMemoryCustodyFailureStore())
+        @VisibleForTesting set
 
     /** The session side of the ViewModel that enrolment reads and drives. */
     interface Host {
@@ -177,21 +181,21 @@ internal class DeviceEnrolment(
         keyring = ring
         failures?.let { custodyFailures = CustodyFailureLog(it) }
         if (host.deviceCredential != null) return
-        readDevice(ring, atStart = true)
+        readDevice(ring)
     }
 
     /**
      * Read the device keys without provisioning and land in the matching resting state. A
      * `CustodyLostException` lands in [EnrolUiState.CustodyLost] or [EnrolUiState.CustodyUnavailable]
-     * (never a reset), with the phone browsing as a guest; [atStart] counts an app start toward
-     * the bounded way out ([custodyFailures]).
+     * (never a reset), with the phone browsing as a guest; the failure counts toward the bounded
+     * way out ([custodyFailures], once per app start). A read that works does not end that run:
+     * only a signature does, since `peek()` never opens the signing key.
      */
-    private fun readDevice(ring: DeviceKeyring, atStart: Boolean) {
+    private fun readDevice(ring: DeviceKeyring) {
         scope.launch {
             // peek(): never provisions, so a fresh install does not open with a biometric prompt.
             val result = withContext(Dispatchers.IO) { runCatching { ring.peek() } }
             result.onSuccess { info ->
-                custodyFailures.clear()
                 deviceInfo.value = info
                 when {
                     // Not enrolled → browse as a guest straight away (the default); the QR/
@@ -217,7 +221,7 @@ internal class DeviceEnrolment(
             }.onFailure {
                 // Custody that cannot be used, or any other key-store hiccup, still lets the phone
                 // browse as a guest.
-                _enrolState.value = custodyStateOr(it, atStart) { e ->
+                _enrolState.value = custodyStateOr(it) { e ->
                     EnrolUiState.Error(null, "device key unavailable: ${e.message}")
                 }
                 host.startGuestBrowsing()
@@ -343,30 +347,45 @@ internal class DeviceEnrolment(
                 if (pairing.state.value !is PairingState.Idle) reflectPairing(pairing.state.value)
                 continueParkedInvite()
             }.onFailure {
-                _enrolState.value = custodyStateOr(it, atStart = false) { e ->
+                // The library's message rides along as the note: on a first key creation it says
+                // when the cause may be a missing secure lock screen.
+                _enrolState.value = custodyStateOr(it, note = "Could not create the device key: ${it.message}") { e ->
                     EnrolUiState.Error(null, "could not create the device key: ${e.message}")
                 }
             }
         }
     }
 
-    /** The custody screen for a `CustodyLostException` in [error], else [other]. */
-    private fun custodyStateOr(error: Throwable, atStart: Boolean, other: (Throwable) -> EnrolUiState): EnrolUiState {
+    /**
+     * The custody screen for a `CustodyLostException` in [error], else [other]. A retryable one
+     * counts toward the bounded way out ([custodyFailures]); a lost one needs no counting.
+     */
+    private fun custodyStateOr(
+        error: Throwable,
+        note: String? = null,
+        other: (Throwable) -> EnrolUiState,
+    ): EnrolUiState {
         val lost = EnrolAdvance.custodyProblem(error) ?: return other(error)
-        val offerReset = when {
-            !lost.retryable -> false
-            atStart -> custodyFailures.onStartFailure()
-            else -> custodyFailures.onFailure()
-        }
+        val offerReset = lost.retryable && custodyFailures.onFailure()
         deviceInfo.value = null
-        return EnrolAdvance.custodyState(lost.reason, offerReset)
+        return EnrolAdvance.custodyState(lost.reason, offerReset, note)
+    }
+
+    /**
+     * Custody failed somewhere other than this screen's own reads: the transport's membership
+     * header, or a signature. Show it here, counted like any other, so a key lost mid-session
+     * reads as lost on the Enrol screen rather than as a generic network error.
+     */
+    fun reportCustodyFailure(error: Throwable) {
+        if (EnrolAdvance.custodyProblem(error) == null) return
+        _enrolState.value = custodyStateOr(error) { _enrolState.value }
     }
 
     /** "Try again" on [EnrolUiState.CustodyUnavailable]: read the keys again (no reset, no prompt). */
     private fun retryCustody() {
         val ring = keyring ?: return
         _enrolState.value = EnrolUiState.Loading
-        readDevice(ring, atStart = false)
+        readDevice(ring)
     }
 
     /**
@@ -374,10 +393,20 @@ internal class DeviceEnrolment(
      * ([EnrolUiState.CustodyLost], or a persistent [EnrolUiState.CustodyUnavailable]). Deletes both
      * device keys and the admission (custody-android's `resetCustody`) and signs the app out to
      * guest browsing; the phone then pairs in as a new device, and the identity keeps listing the
-     * old one until a member removes it. A reset that did not finish says so; running it again
-     * finishes the job.
+     * old one until a member removes it.
+     *
+     * Decided again here, on the CURRENT state ([EnrolAdvance.resetAllowed]): a confirmation opened
+     * on a lost key that is confirmed after the state moved on (a recreation, a key that came back)
+     * resets nothing. A reset that did not finish stays on the custody screen with a note, so the
+     * button is still there; running it again finishes the job. A parked invite survives, and joins
+     * once the new key exists.
      */
-    private fun resetCustody() {
+    fun resetCustody() {
+        val before = _enrolState.value
+        if (!EnrolAdvance.resetAllowed(before)) {
+            log("custody reset ignored: not offered in ${before::class.simpleName}")
+            return
+        }
         val ring = keyring ?: return
         pairing.cancel()
         showingPairing = false
@@ -387,12 +416,16 @@ internal class DeviceEnrolment(
             done.onSuccess {
                 custodyFailures.clear()
                 host.deviceCredential = null
-                _parkedInvite.value = null
                 deviceInfo.value = null
                 _enrolState.value = EnrolUiState.Unprovisioned
                 host.signOut()
             }.onFailure {
-                _enrolState.value = EnrolUiState.Error(null, "The reset did not finish (${it.message}). Try it again.")
+                val note = "The reset did not finish (${it.message}). Try it again."
+                _enrolState.value = when (before) {
+                    is EnrolUiState.CustodyLost -> before.copy(note = note)
+                    is EnrolUiState.CustodyUnavailable -> before.copy(note = note)
+                    else -> before
+                }
             }
         }
     }
@@ -435,6 +468,8 @@ internal class DeviceEnrolment(
                 }
             }
             adopted.onSuccess { (live, cred) ->
+                // The key signed: whatever run of unavailable custody there was is over.
+                custodyFailures.clear()
                 host.deviceCredential = live
                 host.credential = cred
                 host.setLoginState(LoginUiState.Approved(user = null))
@@ -445,7 +480,9 @@ internal class DeviceEnrolment(
                 )
                 host.loadSessionAuthority()
             }.onFailure {
-                _enrolState.value = EnrolAdvance.afterAdoptFailed(info, it)
+                // A signing failure that the custody library named (a key that opens but will not
+                // sign, peek() cannot see that) lands on the custody screen and counts.
+                _enrolState.value = custodyStateOr(it) { e -> EnrolAdvance.afterAdoptFailed(info, e) }
             }
             adopted.isSuccess
         } finally {
@@ -595,18 +632,8 @@ internal class DeviceEnrolment(
         scope.launch { adoptStored(info) { ring.identity() } }
     }
 
-    /**
-     * Drop the stored admission (keys stay) and fall back to QR login. On a phone whose custody
-     * cannot be used ([EnrolUiState.CustodyLost], or a persistent [EnrolUiState.CustodyUnavailable])
-     * the Enrol screen calls this only after its "set this device up again?" confirmation, and it
-     * forgets the device altogether: the keys go too ([resetCustody]).
-     */
+    /** Drop the stored admission (keys stay) and fall back to QR login. */
     fun forgetDevice() {
-        val state = _enrolState.value
-        if (state is EnrolUiState.CustodyLost || state is EnrolUiState.CustodyUnavailable) {
-            resetCustody()
-            return
-        }
         val ring = keyring ?: return
         pairing.cancel()
         showingPairing = false
