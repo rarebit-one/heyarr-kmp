@@ -46,6 +46,13 @@ internal class DeviceEnrolment(
     internal var custodyFailures = CustodyFailureLog(InMemoryCustodyFailureStore())
         @VisibleForTesting set
 
+    /**
+     * What a confirmed [resetCustody] runs instead of the keyring's own `resetCustody()`: null on
+     * the phone. A seam so the allowed reset path is unit-tested without a Keystore.
+     */
+    @VisibleForTesting
+    internal var resetKeys: (() -> Unit)? = null
+
     /** The session side of the ViewModel that enrolment reads and drives. */
     interface Host {
         /** The node the phone talks to right now. */
@@ -373,11 +380,20 @@ internal class DeviceEnrolment(
 
     /**
      * Custody failed somewhere other than this screen's own reads: the transport's membership
-     * header, or a signature. Show it here, counted like any other, so a key lost mid-session
-     * reads as lost on the Enrol screen rather than as a generic network error.
+     * header. A key gone for good shows here as lost, rather than as a generic network error.
+     *
+     * A retryable one is shown only while the phone has no live Device credential. Signed in, the
+     * requests keep working with the credential already minted, so one hiccup reading the header's
+     * ops must not replace [EnrolUiState.Enrolled] with a custody screen that says the phone
+     * browses as a guest; it is logged, not counted. If the keys really are unavailable, the next
+     * signature (a re-adopt) says so.
      */
     fun reportCustodyFailure(error: Throwable) {
-        if (EnrolAdvance.custodyProblem(error) == null) return
+        val problem = EnrolAdvance.custodyProblem(error) ?: return
+        if (problem.retryable && host.deviceCredential != null) {
+            log("custody unavailable while signed in, not shown: ${problem.reason}")
+            return
+        }
         _enrolState.value = custodyStateOr(error) { _enrolState.value }
     }
 
@@ -407,18 +423,25 @@ internal class DeviceEnrolment(
             log("custody reset ignored: not offered in ${before::class.simpleName}")
             return
         }
-        val ring = keyring ?: return
+        val reset = resetKeys ?: keyring?.let { ring -> { ring.resetCustody() } }
+        if (reset == null || resetting) return
+        resetting = true
         pairing.cancel()
         showingPairing = false
         scope.launch {
             _enrolState.value = EnrolUiState.Loading
-            val done = withContext(Dispatchers.IO) { runCatching { ring.resetCustody() } }
+            val done = withContext(Dispatchers.IO) { runCatching { reset() } }
+            resetting = false
             done.onSuccess {
                 custodyFailures.clear()
                 host.deviceCredential = null
                 deviceInfo.value = null
                 _enrolState.value = EnrolUiState.Unprovisioned
                 host.signOut()
+                // A parked invite survives: create the new key straight away, as a fresh link on
+                // Unprovisioned does (EnrolAdvance.OnInvite.PROVISION_THEN_JOIN; the parked-invite
+                // card says why the prompt shows), and join it once the key exists.
+                if (_parkedInvite.value != null) provisionDevice()
             }.onFailure {
                 val note = "The reset did not finish (${it.message}). Try it again."
                 _enrolState.value = when (before) {
@@ -429,6 +452,9 @@ internal class DeviceEnrolment(
             }
         }
     }
+
+    /** True while a confirmed reset runs, so a quick second confirm never queues a second one. */
+    private var resetting = false
 
     /** True while a sign-in with the stored admission is in flight, so a second tap never stacks a second prompt. */
     private var adopting = false
@@ -470,6 +496,12 @@ internal class DeviceEnrolment(
             adopted.onSuccess { (live, cred) ->
                 // The key signed: whatever run of unavailable custody there was is over.
                 custodyFailures.clear()
+                // An invite parked while custody was unavailable cannot be joined by an enrolled
+                // phone (receiveInviteLink refuses one): drop it rather than leave it on screen.
+                if (_parkedInvite.value != null) {
+                    log("parked invite dropped: this phone signed in with its admission")
+                    _parkedInvite.value = null
+                }
                 host.deviceCredential = live
                 host.credential = cred
                 host.setLoginState(LoginUiState.Approved(user = null))

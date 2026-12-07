@@ -6,6 +6,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import one.rarebit.heyarr.mobile.device.CustodyFailureLog
 import one.rarebit.heyarr.mobile.device.DeviceEnrolment
+import one.rarebit.heyarr.mobile.device.EnrolAdvance
 import one.rarebit.heyarr.mobile.device.EnrolClient
 import one.rarebit.heyarr.mobile.device.EnrolUiState
 import one.rarebit.heyarr.mobile.device.InMemoryCustodyFailureStore
@@ -380,5 +381,118 @@ class DeviceEnrolmentTest {
             EnrolUiState.CustodyLost(CustodyLostException.Reason.SIGNING_WRAP_KEY_MISSING),
             enrolment.enrolState.value,
         )
+    }
+
+    @Test fun oneHeaderReadFailureLeavesASignedInPhoneEnrolled() {
+        runBlocking { enrolment.adoptStored(enrolledInfo, ScriptedKey(null)::identity) }
+        val enrolled = enrolment.enrolState.value
+        assertTrue(enrolled is EnrolUiState.Enrolled)
+        enrolment.reportCustodyFailure(
+            RuntimeException("header", custodyLost(CustodyLostException.Reason.STATE_UNAVAILABLE)),
+        )
+        assertEquals("requests still work with the live credential", enrolled, enrolment.enrolState.value)
+        assertNotNull(host.deviceCredential)
+        assertTrue(logged.single().startsWith("custody unavailable while signed in"))
+
+        // A key gone for good still shows, signed in or not.
+        enrolment.reportCustodyFailure(custodyLost(CustodyLostException.Reason.SIGNING_WRAP_KEY_MISSING))
+        assertEquals(
+            EnrolUiState.CustodyLost(CustodyLostException.Reason.SIGNING_WRAP_KEY_MISSING),
+            enrolment.enrolState.value,
+        )
+    }
+
+    @Test fun aHeaderReadFailureWithNoLiveCredentialShowsUnavailable() {
+        enrolment.reportCustodyFailure(custodyLost(CustodyLostException.Reason.STATE_UNAVAILABLE))
+        assertEquals(
+            EnrolUiState.CustodyUnavailable(CustodyLostException.Reason.STATE_UNAVAILABLE, false),
+            enrolment.enrolState.value,
+        )
+    }
+
+    @Test fun anInviteParkedWhileUnavailableIsDroppedWhenTheRetrySignsIn() {
+        runBlocking {
+            enrolment.adoptStored(
+                enrolledInfo,
+                ScriptedKey(custodyLost(CustodyLostException.Reason.SIGNING_KEY_UNAVAILABLE))::identity,
+            )
+        }
+        enrolment.receiveInviteLink(invite)
+        assertEquals(invite, enrolment.parkedInvite.value)
+        runBlocking { enrolment.adoptStored(enrolledInfo, ScriptedKey(null)::identity) }
+        assertTrue(enrolment.enrolState.value is EnrolUiState.Enrolled)
+        assertNull("an enrolled phone cannot join it", enrolment.parkedInvite.value)
+    }
+
+    /** The reset itself runs on Dispatchers.IO: wait for the state it lands on. */
+    private fun awaitState(expected: EnrolUiState) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (enrolment.enrolState.value != expected && System.currentTimeMillis() < deadline) Thread.sleep(5)
+        assertEquals(expected, enrolment.enrolState.value)
+    }
+
+    @Test fun anOfferedResetRunsOnceSignsOutAndKeepsTheParkedInvite() {
+        val store = InMemoryCustodyFailureStore()
+        enrolment.custodyFailures = CustodyFailureLog(store, { 1L }, OncePerProcess())
+        runBlocking {
+            enrolment.adoptStored(
+                enrolledInfo,
+                ScriptedKey(custodyLost(CustodyLostException.Reason.SIGNING_KEY_UNDECRYPTABLE))::identity,
+            )
+        }
+        assertTrue(EnrolAdvance.resetAllowed(enrolment.enrolState.value))
+        enrolment.receiveInviteLink(invite)
+        assertEquals(invite, enrolment.parkedInvite.value)
+
+        var resets = 0
+        enrolment.resetKeys = { resets += 1 }
+        enrolment.resetCustody()
+        awaitState(EnrolUiState.Unprovisioned)
+        assertEquals(1, resets)
+        assertTrue(host.calls.contains("signOut"))
+        assertNull(host.deviceCredential)
+        assertEquals("the parked invite survives the reset", invite, enrolment.parkedInvite.value)
+        // The confirmation closes: nothing the reset lands on offers another.
+        assertFalse(EnrolAdvance.resetAllowed(enrolment.enrolState.value))
+        enrolment.resetCustody()
+        assertEquals("a second confirm resets nothing", 1, resets)
+    }
+
+    @Test fun aSecondConfirmWhileAResetIsQueuedResetsNothing() {
+        // On the phone the scope dispatches to the main thread later, so two quick confirms can
+        // both arrive before the first reset has moved the state on. A scope that only queues shows it.
+        val queued = java.util.concurrent.LinkedBlockingQueue<Runnable>()
+        val later = object : kotlinx.coroutines.CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+                queued += block
+            }
+        }
+        val slow = DeviceEnrolment(
+            scope = CoroutineScope(later + SupervisorJob()),
+            pairing = PairingCoordinator(
+                scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob()),
+                store = InMemoryPendingPairingStore(),
+                steps = { NoSteps },
+            ),
+            rawTransport = noHttp,
+            host = RecordingHost(),
+            log = { logged += it },
+        )
+        runBlocking {
+            slow.adoptStored(
+                enrolledInfo,
+                ScriptedKey(custodyLost(CustodyLostException.Reason.SIGNING_KEY_UNDECRYPTABLE))::identity,
+            )
+        }
+        var resets = 0
+        slow.resetKeys = { resets += 1 }
+        slow.resetCustody()
+        slow.resetCustody()
+        val deadline = System.currentTimeMillis() + 5_000
+        while (slow.enrolState.value != EnrolUiState.Unprovisioned && System.currentTimeMillis() < deadline) {
+            queued.poll(50, java.util.concurrent.TimeUnit.MILLISECONDS)?.run()
+        }
+        assertEquals(EnrolUiState.Unprovisioned, slow.enrolState.value)
+        assertEquals(1, resets)
     }
 }

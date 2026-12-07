@@ -130,8 +130,9 @@ class AppViewModel internal constructor(
         credential = { deviceCredential },
         // The header is advisory (the ops this device knows). When custody cannot be read right
         // now (a CustodyLostException) it is left off rather than failing the request here, and
-        // the failure goes to the Enrol screen, which shows custody lost or unavailable instead of
-        // a generic transport error. A request that needed the ops fails the node's own way.
+        // the failure goes to the Enrol screen, which shows a lost key (or, with no live Device
+        // credential, unavailable keys) instead of a generic transport error. A request that
+        // needed the ops fails the node's own way.
         membership = {
             keyring?.let { ring ->
                 runCatching { MembershipOps.headerValue(ring.knownOps(), ring.certToken()) }
