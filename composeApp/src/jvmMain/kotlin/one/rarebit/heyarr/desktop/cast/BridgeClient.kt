@@ -3,8 +3,8 @@ package one.rarebit.heyarr.desktop.cast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import one.rarebit.heyarr.core.mcp.JsonWrite
-import one.rarebit.heyarr.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonScan
+import one.rarebit.spaces.core.net.JsonWrite
 import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.NetworkInterface
