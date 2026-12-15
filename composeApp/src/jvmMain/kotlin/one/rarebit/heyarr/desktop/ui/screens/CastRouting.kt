@@ -7,11 +7,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import one.rarebit.heyarr.core.mcp.Renderer
 import one.rarebit.heyarr.core.mcp.RendererListResult
 import one.rarebit.heyarr.core.playback.clockLabel
 import one.rarebit.heyarr.core.state.Toast
 import one.rarebit.heyarr.core.state.ToastAction
+import one.rarebit.heyarr.desktop.cast.BridgeTarget
 import one.rarebit.heyarr.desktop.cast.CastCaption
 import one.rarebit.heyarr.desktop.cast.CastDevice
 import one.rarebit.heyarr.desktop.cast.CastRecovery
@@ -29,13 +32,15 @@ import one.rarebit.heyarr.ui.theme.Tokens
  * only the client can see (`r3_only`) is shown disabled — the server cannot drive it until the
  * client-relay route exists.
  */
-@Suppress("FunctionNaming") // Compose components follow the shared component naming convention.
+@Suppress("FunctionNaming", "LongParameterList", "CyclomaticComplexMethod") // Shared renderer picker.
 @Composable
 internal fun RendererGroups(
     list: RendererListResult,
     castDevices: List<CastDevice>,
     onPick: (Renderer) -> Unit,
     onCast: (CastDevice) -> Unit,
+    bridgeDevices: List<BridgeTarget> = emptyList(),
+    onBridge: (BridgeTarget) -> Unit = {},
 ) {
     val clientSite = list.clientSite
     val bySite = list.renderers.groupBy { it.site.orEmpty() }
@@ -44,6 +49,16 @@ internal fun RendererGroups(
         bySite.keys.filter { it != clientSite }.sorted().forEach { add(it) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (bridgeDevices.isNotEmpty()) {
+            Text("Travel bridge", style = MaterialTheme.typography.labelSmall, color = Tokens.textMuted)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (device in bridgeDevices) {
+                    FilterChip(device.name, false, {
+                        onBridge(device)
+                    }, icon = HeyarrIcons.Cast)
+                }
+            }
+        }
         CastDeviceGroup(castDevices, onCast)
         for (site in siteOrder) {
             val group = bySite[site] ?: continue
@@ -202,5 +217,44 @@ internal class Caster(
                 )
             }
         }
+    }
+}
+
+internal fun castViaBridge(
+    session: AppSession,
+    device: BridgeTarget,
+    assetId: String,
+    title: String,
+    after: () -> Unit = {
+    },
+) {
+    session.launch {
+        val player = session.playback.player.state.takeIf { session.playback.loadedAssetId == assetId }
+        val startingOver = device.protocol == "dlna" && (player?.position ?: 0.0) > 0.0
+        val result = withContext(Dispatchers.IO) {
+            runCatching { session.bridge.play(device, assetId, title, player?.position ?: 0.0) }
+        }
+        result.fold(
+            onSuccess = {
+                if (session.playback.current?.assetId == assetId) session.playback.stop()
+                after()
+                session.toast(
+                    Toast.Kind.SUCCESS,
+                    "Playback requested on ${device.name}",
+                    if (startingOver) {
+                        "Starting from the beginning on this TV."
+                    } else {
+                        "The TV may take a moment to start."
+                    },
+                )
+            },
+            onFailure = {
+                session.toast(
+                    Toast.Kind.REFUSED,
+                    "Couldn't play on ${device.name}",
+                    it.message ?: "Bridge failed",
+                )
+            },
+        )
     }
 }

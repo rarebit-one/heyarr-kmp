@@ -484,7 +484,12 @@ fun PlayerScreen(
                     if (state.rendererList == null) {
                         scope.launch {
                             session.api?.let { a ->
-                                session.io { a.renderers().also { runCatching { session.cast.discover() } } }
+                                session.io {
+                                    a.renderers().also {
+                                        runCatching { session.cast.discover() }
+                                        runCatching { session.bridge.discover() }
+                                    }
+                                }
                                     .onSuccess { state.rendererList = it }
                             }
                         }
@@ -717,7 +722,7 @@ private fun CastRow(session: AppSession, state: PlayerScreenState, item: Route.P
         when {
             rl == null -> Skeleton(Modifier.fillMaxWidth().height(36.dp))
 
-            rl.renderers.isEmpty() && session.cast.devices.isEmpty() -> Text(
+            rl.renderers.isEmpty() && session.cast.devices.isEmpty() && session.bridge.devices.isEmpty() -> Text(
                 "No renderers found — a device that is off is not listed.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Tokens.textMuted,
@@ -731,12 +736,20 @@ private fun CastRow(session: AppSession, state: PlayerScreenState, item: Route.P
                 state.castOpen = false
                 // castLocally stops the local player; leave the empty player behind with it.
                 castLocally(session, device, item.assetId, session.playback.title(item)) { onBack() }
+            }, bridgeDevices = session.bridge.devices, onBridge = { device ->
+                state.castOpen = false
+                castViaBridge(session, device, item.assetId, session.playback.title(item)) { onBack() }
             })
         }
         GhostButton("Search the network again", {
             scope.launch {
                 session.api?.let { a ->
-                    session.io { a.renderers(refresh = true).also { runCatching { session.cast.discover() } } }
+                    session.io {
+                        a.renderers(refresh = true).also {
+                            runCatching { session.cast.discover() }
+                            runCatching { session.bridge.discover() }
+                        }
+                    }
                         .onSuccess { state.rendererList = it }
                 }
             }

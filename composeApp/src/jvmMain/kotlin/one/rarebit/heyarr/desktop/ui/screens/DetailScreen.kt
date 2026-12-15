@@ -422,7 +422,12 @@ internal fun toggleCast(
     if (state.rendererList == null) {
         scope.launch {
             session.api?.let { api ->
-                session.io { api.renderers().also { runCatching { session.cast.discover() } } }
+                session.io {
+                    api.renderers().also {
+                        runCatching { session.cast.discover() }
+                        runCatching { session.bridge.discover() }
+                    }
+                }
                     .onSuccess { state.rendererList = it }
             }
         }

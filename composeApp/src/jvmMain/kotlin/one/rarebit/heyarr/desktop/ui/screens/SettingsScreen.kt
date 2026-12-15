@@ -90,8 +90,29 @@ fun SettingsScreen(session: AppSession, state: SettingsState, modifier: Modifier
         } else {
             item { PeersPanel(session, state) }
         }
+        item { BridgePanel(session) }
         item { playbackPanel(session) }
         item { AppearancePanel(session) }
+    }
+}
+
+@Suppress("FunctionNaming") // Compose components use title case.
+@Composable
+private fun BridgePanel(session: AppSession) {
+    var url by remember(session.config) { mutableStateOf(session.config.bridgeUrl) }
+    var key by remember(session.config) { mutableStateOf(session.config.bridgeKey) }
+    Panel("Travel casting bridge") {
+        Field("Bridge URL", url, placeholder = "http://192.168.1.1:8798") { url = it }
+        Field("Bridge access key", key, secret = true) { key = it }
+        Text(
+            "Use a bridge on your directly connected private network. " +
+                "The key is saved in the desktop configuration file.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Tokens.textMuted,
+        )
+        PrimaryButton("Save bridge", {
+            session.save(session.config.copy(bridgeUrl = url.trim(), bridgeKey = key.trim()))
+        }, compact = true)
     }
 }
 
@@ -133,7 +154,7 @@ private fun ConnectionPanel(session: AppSession) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             PrimaryButton("Save", {
-                session.save(DesktopConfig(baseUrl.trim(), token.trim()))
+                session.save(session.config.copy(baseUrl = baseUrl.trim(), bearerToken = token.trim()))
             }, icon = HeyarrIcons.Save, compact = true)
             SecondaryButton("Test connection", {
                 testing = true
