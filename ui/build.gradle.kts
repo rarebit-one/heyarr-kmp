@@ -34,7 +34,11 @@ kotlin {
         // is applied conditionally (see :core).
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget> {
             namespace = "one.rarebit.heyarr.ui"
-            compileSdk = 37
+            // 37.1: Compose 1.13 AARs require the minor API level. The published AAR keeps
+            // minCompileSdk = 1, so consumers are not forced onto it.
+            compileSdk {
+                version = release(37) { minorApiLevel = 1 }
+            }
             minSdk = 33
             aarMetadata { minCompileSdk = 1 }
             // Compose resources (the self-hosted fonts) reach the app through the Android
