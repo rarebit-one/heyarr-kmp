@@ -255,6 +255,8 @@ class AppSession(
         )
     }
 
+    internal val bridge = one.rarebit.heyarr.desktop.cast.BridgeClient({ config.bridgeUrl }, { config.bridgeKey })
+
     fun mediaUrl(url: String): String = mediaProxy.value.urlFor(url)
 
     /** What mpv plays for [target]: its HLS presentation when the node has one, else as planned, via the proxy. */
@@ -322,6 +324,7 @@ class AppSession(
 
     fun save(updated: DesktopConfig) {
         settings.save(updated)
+        if (updated.bridgeUrl != config.bridgeUrl || updated.bridgeKey != config.bridgeKey) bridge.clear()
         val otherNode = updated.baseUrl != config.baseUrl || updated.bearerToken != config.bearerToken
         config = updated
         artwork.reset()

@@ -70,6 +70,8 @@ class NowPlayingState {
     var rendererList by mutableStateOf<RendererListResult?>(null)
     var error by mutableStateOf<String?>(null)
     internal var selected by mutableStateOf<SelectedDevice?>(null)
+    var bridgeSelected by mutableStateOf(false)
+    var bridgeError by mutableStateOf<String?>(null)
     var status by mutableStateOf<McpResult<PlaybackStatus?>?>(null)
     var busy by mutableStateOf(false)
 }
@@ -87,7 +89,12 @@ fun NowPlayingScreen(session: AppSession, state: NowPlayingState, modifier: Modi
         val a = session.api ?: return
         state.error = null
         scope.launch {
-            session.io { a.renderers(refresh).also { runCatching { session.cast.discover() } } }.fold(
+            session.io {
+                a.renderers(refresh).also {
+                    runCatching { session.cast.discover() }
+                    runCatching { session.bridge.discover() }
+                }
+            }.fold(
                 onSuccess = { list ->
                     state.rendererList = list
                     if (state.selected == null) {
@@ -123,7 +130,8 @@ fun NowPlayingScreen(session: AppSession, state: NowPlayingState, modifier: Modi
 
             state.rendererList == null -> Skeleton(Modifier.fillMaxWidth().height(40.dp))
 
-            state.rendererList!!.renderers.isEmpty() && session.cast.devices.isEmpty() -> EmptyState(
+            state.rendererList!!.renderers.isEmpty() && session.cast.devices.isEmpty() &&
+                session.bridge.devices.isEmpty() -> EmptyState(
                 "No renderers found",
                 detail = "A device that is switched off is not listed — that is not the same as it not existing. " +
                     "Switch it on and search again.",
@@ -132,10 +140,14 @@ fun NowPlayingScreen(session: AppSession, state: NowPlayingState, modifier: Modi
 
             else -> DeviceTabs(session, state)
         }
-        when (val selected = state.selected) {
-            is SelectedDevice.Dlna -> RendererPanel(selected.renderer, state, ::control)
-            is SelectedDevice.Cast -> CastPanel(session, state, selected.device, scope)
-            null -> Unit
+        if (state.bridgeSelected) {
+            BridgePanel(session, state, scope)
+        } else {
+            when (val selected = state.selected) {
+                is SelectedDevice.Dlna -> RendererPanel(selected.renderer, state, ::control)
+                is SelectedDevice.Cast -> CastPanel(session, state, selected.device, scope)
+                null -> Unit
+            }
         }
         Notice(
             "Playback position and history are the device's own report, live. heyarr keeps no play history this client can read.",
@@ -184,15 +196,78 @@ private fun ObserveSelectedStatus(session: AppSession, state: NowPlayingState) {
 @Composable
 private fun DeviceTabs(session: AppSession, state: NowPlayingState) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (session.config.bridgeUrl.isNotBlank() && session.config.bridgeKey.isNotBlank()) {
+            DeviceTab("Travel bridge", state.bridgeSelected) {
+                state.bridgeSelected = true
+                state.selected = null
+            }
+        }
         for (device in session.cast.devices) {
-            DeviceTab(device.name, state.selected.castReceiver?.id == device.id) {
+            DeviceTab(device.name, !state.bridgeSelected && state.selected.castReceiver?.id == device.id) {
+                state.bridgeSelected = false
                 state.selected = SelectedDevice.Cast(device)
             }
         }
         for (renderer in state.rendererList?.renderers.orEmpty()) {
-            DeviceTab(renderer.name, state.selected.dlnaRenderer?.udn == renderer.udn) {
+            DeviceTab(renderer.name, !state.bridgeSelected && state.selected.dlnaRenderer?.udn == renderer.udn) {
+                state.bridgeSelected = false
                 state.selected = SelectedDevice.Dlna(renderer)
                 state.status = null
+            }
+        }
+    }
+}
+
+@Suppress("FunctionNaming", "MagicNumber") // Compose component and polling interval.
+@Composable
+private fun BridgePanel(session: AppSession, state: NowPlayingState, scope: CoroutineScope) {
+    LaunchedEffect(state.bridgeSelected, session.config.bridgeUrl) {
+        while (state.bridgeSelected && isActive) {
+            session.io { session.bridge.refresh() }.fold(
+                onSuccess = { state.bridgeError = null },
+                onFailure = { state.bridgeError = it.message ?: "Bridge status unavailable" },
+            )
+            delay(3000)
+        }
+    }
+    Panel(session.bridge.selected?.name ?: "Travel bridge") {
+        state.bridgeError?.let { Notice(it, tone = Tokens.danger) }
+        val st = session.bridge.status
+        if (st == null || st.state == "idle") {
+            Text("No bridge playback reported.", color = Tokens.textMuted)
+        } else {
+            val display = PlaybackStatus(
+                renderer = session.bridge.selected?.name ?: "Bridge",
+                state = st.state,
+                playing = st.state == "PLAYING",
+                elapsedSeconds = st.position.toLong(),
+                durationSeconds = st.duration.toLong().takeIf { it > 0 },
+                title = null,
+            )
+            fun act(action: String, seconds: Double? = null) {
+                scope.launch {
+                    state.busy = true
+                    session.io { session.bridge.control(action, seconds) }.onFailure {
+                        state.bridgeError = it.message ?: "Bridge control failed"
+                    }
+                    state.busy = false
+                }
+            }
+            Transport(display, state.busy) { act(it) }
+            if (st.canSeek && st.duration > 0) {
+                var position by remember { mutableStateOf(0f) }
+                var dragging by remember { mutableStateOf(false) }
+                Slider(
+                    value = (if (dragging) position else st.position.toFloat()).coerceIn(0f, st.duration.toFloat()),
+                    onValueChange = {
+                        dragging = true
+                        position = it
+                    },
+                    onValueChangeFinished = {
+                        act("seek", position.toDouble())
+                        dragging = false
+                    },
+                )
             }
         }
     }

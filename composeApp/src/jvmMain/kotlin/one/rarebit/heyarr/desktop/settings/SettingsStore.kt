@@ -17,6 +17,8 @@ import java.io.File
 data class DesktopConfig(
     val baseUrl: String = DEFAULT_BASE_URL,
     val bearerToken: String = "",
+    val bridgeUrl: String = "",
+    val bridgeKey: String = "",
     /**
      * UI scale (1.0 = 96 dpi). Null means "detect": `HEYARR_UI_SCALE`, else `GDK_SCALE`, else
      * the X resource `Xft.dpi` / 96, else 1.0. Explicit because a JVM under XWayland on a HiDPI
@@ -141,6 +143,8 @@ class FileSettingsStore(private val file: File = defaultConfigFile()) : Settings
             baseUrl = JsonScan.stringField(obj, "base_url")?.takeIf { it.isNotBlank() }
                 ?: DesktopConfig.DEFAULT_BASE_URL,
             bearerToken = JsonScan.stringField(obj, "bearer_token").orEmpty(),
+            bridgeUrl = JsonScan.stringField(obj, "bridge_url").orEmpty(),
+            bridgeKey = JsonScan.stringField(obj, "bridge_key").orEmpty(),
             uiScale = JsonScan.stringField(obj, "ui_scale")?.toFloatOrNull()?.takeIf { it in 0.5f..4f },
             externalMetadata = JsonScan.boolField(obj, "external_metadata") ?: true,
             systemColors = JsonScan.boolField(obj, "system_colors") ?: true,
@@ -157,6 +161,8 @@ class FileSettingsStore(private val file: File = defaultConfigFile()) : Settings
             append("{\n")
             append("  \"base_url\": \"").append(escape(config.baseUrl)).append("\",\n")
             append("  \"bearer_token\": \"").append(escape(config.bearerToken)).append("\"")
+            append(",\n  \"bridge_url\": \"").append(escape(config.bridgeUrl)).append("\"")
+            append(",\n  \"bridge_key\": \"").append(escape(config.bridgeKey)).append("\"")
             config.uiScale?.let { append(",\n  \"ui_scale\": \"").append(it.toString()).append("\"") }
             append(",\n  \"external_metadata\": ").append(if (config.externalMetadata) "true" else "false")
             append(",\n  \"system_colors\": ").append(if (config.systemColors) "true" else "false")

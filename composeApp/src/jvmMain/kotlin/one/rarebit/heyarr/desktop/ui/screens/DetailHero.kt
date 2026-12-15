@@ -349,7 +349,7 @@ private fun CastPicker(session: AppSession, state: DetailState) {
         when {
             rl == null -> Skeleton(Modifier.fillMaxWidth().height(36.dp))
 
-            rl.renderers.isEmpty() && session.cast.devices.isEmpty() -> Text(
+            rl.renderers.isEmpty() && session.cast.devices.isEmpty() && session.bridge.devices.isEmpty() -> Text(
                 "No renderers found. A device that is switched off will not be listed — that is not the same as it not existing.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Tokens.textMuted,
@@ -363,12 +363,20 @@ private fun CastPicker(session: AppSession, state: DetailState) {
                 state.castAssetId = null
                 val episodes = Series.seasons(state.assets.orEmpty()).flatMap { it.episodes }
                 castLocally(session, device, assetId, state.detail?.work?.title.orEmpty().ifBlank { "Media" }, episodes)
+            }, bridgeDevices = session.bridge.devices, onBridge = { device ->
+                state.castAssetId = null
+                castViaBridge(session, device, assetId, state.detail?.work?.title.orEmpty().ifBlank { "Media" })
             })
         }
         GhostButton("Search the network again", {
             scope.launch {
                 session.api?.let { a ->
-                    session.io { a.renderers(refresh = true).also { runCatching { session.cast.discover() } } }
+                    session.io {
+                        a.renderers(refresh = true).also {
+                            runCatching { session.cast.discover() }
+                            runCatching { session.bridge.discover() }
+                        }
+                    }
                         .onSuccess { state.rendererList = it }
                 }
             }
