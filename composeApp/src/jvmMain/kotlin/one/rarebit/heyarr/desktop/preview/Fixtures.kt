@@ -271,6 +271,8 @@ class FakeHeyarrTransport(private val delayMs: Long = 0) : HttpTransport {
 
             path == "renderers" -> Fixtures.renderers
 
+            path.startsWith("renderers/") && path.endsWith("/status") -> Fixtures.playback
+
             else -> return HttpResponse(404, """{"title":"Not Found","detail":"no route matches /api/v1/$path"}""")
         }
         return HttpResponse(200, body)
@@ -279,6 +281,7 @@ class FakeHeyarrTransport(private val delayMs: Long = 0) : HttpTransport {
     override fun post(url: String, body: String?, contentType: String?, headers: Map<String, String>): HttpResponse {
         requests.add(url to body)
         if (delayMs > 0) Thread.sleep(delayMs)
+        if ("/api/v1/renderers/" in url) return HttpResponse(200, Fixtures.playback)
         val root = body?.let { JsonScan.rootObject(it) } ?: return HttpResponse(400, "")
         val params = JsonScan.objectAt(root, "params") ?: return HttpResponse(400, "")
         val tool = JsonScan.stringField(params, "name") ?: return HttpResponse(400, "")

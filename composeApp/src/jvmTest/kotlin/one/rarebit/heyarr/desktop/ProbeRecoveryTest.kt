@@ -79,7 +79,7 @@ class ProbeRecoveryTest {
                 return emptyList()
             }
         }
-        val api = HeyarrApi(transport, "https://example.test", Credential.Guest, injected)
+        val api = HeyarrApi(transport, "https://example.test", Credential.Bearer("fixture"), injected)
 
         assertEquals(2, api.renderers().renderers.size)
         assertEquals(1, injectedCalls)

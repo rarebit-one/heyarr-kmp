@@ -46,6 +46,7 @@ import one.rarebit.heyarr.desktop.music.Track
 import one.rarebit.heyarr.desktop.music.TracksJson
 import one.rarebit.heyarr.desktop.ssdp.JvmSsdpScanner
 import one.rarebit.spaces.core.auth.Credential
+import one.rarebit.spaces.core.net.HttpResponse
 import one.rarebit.spaces.core.net.HttpTransport
 import one.rarebit.spaces.core.net.JsonScan
 import one.rarebit.spaces.core.net.JsonWrite
@@ -132,6 +133,7 @@ private fun parsePlaybackPlan(baseUrl: String, body: String, requestedAudioTrack
 
 private const val HTTP_OK_MIN = 200
 private const val HTTP_OK_MAX = 299
+private const val HTTP_FORBIDDEN = 403
 private const val HTTP_CONFLICT = 409
 
 /**
@@ -272,7 +274,8 @@ class HeyarrApi(
      */
     fun renderers(refresh: Boolean = false, scanner: SsdpScanner = rendererScanner): RendererListResult {
         // 1. SSDP scan — never throws; empty list on network error.
-        val discovered = scanner.scan()
+        // A guest can use approved renderers but cannot register devices on the node.
+        val discovered = if (credential == Credential.Guest) emptyList() else scanner.scan()
 
         // 2. Report each LOCATION to the server in parallel (best-effort, failures logged). The
         //    server fetches each description before answering, so serially this would cost one
@@ -327,19 +330,39 @@ class HeyarrApi(
             val body = one.rarebit.spaces.core.net.JsonWrite.obj(
                 buildMap<String, Any?> {
                     put("asset_id", assetId)
-                    if (forceDirect) put("force_direct", true)
+                    if (forceDirect && credential != Credential.Guest) put("force_direct", true)
                 },
             )
             val resp = try {
-                http.post("$baseUrl/api/v1/renderers/${enc(udn)}/play", body, "application/json", credential.asHeader())
+                http.post(rendererUrl(udn, "play"), body, "application/json", credential.asHeader())
             } catch (e: IOException) {
                 System.err.println("renderers/play REST unreachable: ${e.message}")
                 null
             }
-            if (resp != null) return parsePlayResponse(resp.body, resp.status)
+            if (resp != null) {
+                val result = parsePlayResponse(resp.body, resp.status)
+                return if (result is CastResult.Refused) {
+                    result.copy(message = rendererMessage(result.message, resp.status))
+                } else {
+                    result
+                }
+            }
         }
 
-        // MCP fallback: used when no UDN is known or REST is unreachable.
+        return playWithoutRest(assetId, renderer, forceDirect)
+    }
+
+    private fun playWithoutRest(assetId: String, renderer: String, forceDirect: Boolean): CastResult {
+        // A guest's playback lease is bound to an exact renderer. Never replay an uncertain
+        // POST through a name-based tool that could target another device.
+        if (credential == Credential.Guest) {
+            return CastResult.Refused(
+                "Could not reach this renderer. Refresh devices and try again.",
+                "renderers/play",
+                0,
+            )
+        }
+        // MCP fallback for enrolled clients when no UDN is known or REST is unreachable.
         val toolArgs = buildMap<String, Any?> {
             put("asset_id", assetId)
             put("renderer", renderer)
@@ -356,13 +379,45 @@ class HeyarrApi(
         }
     }
 
-    /** `control_playback` — pause / resume / stop. */
-    fun control(renderer: String, action: String): McpResult<Unit> =
-        mcp.call("control_playback", mapOf("renderer" to renderer, "action" to action)).map { }
+    // UDN is a single path segment. A friendly name can be shared by multiple devices.
+    private fun rendererUrl(udn: String, action: String): String {
+        require(udn.isNotBlank() && udn != "." && udn != "..")
+        val segment = enc(udn).replace("+", "%20")
+        return "$baseUrl/api/v1/renderers/$segment/$action"
+    }
 
-    /** `playback_status` — what a renderer is doing and how far in. */
-    fun playbackStatus(renderer: String): McpResult<PlaybackStatus?> =
-        mcp.call("playback_status", mapOf("renderer" to renderer)).map { PlaybackStatusJson.parse(it) }
+    private fun rendererMessage(message: String, status: Int): String =
+        if (status == HTTP_FORBIDDEN && credential == Credential.Guest) {
+            "$message Guest casting requires an approved device. You can only control playback you started."
+        } else {
+            message
+        }
+
+    private fun rendererResult(action: String, response: HttpResponse): McpResult<PlaybackStatus?> {
+        if (response.status in HTTP_OK_MIN..HTTP_OK_MAX) {
+            return McpResult.Ok(PlaybackStatusJson.parse(response.body))
+        }
+        val message = Problem.message(response.body, response.status, "renderer $action")
+        return McpResult.Refused(rendererMessage(message, response.status), "renderers/$action", response.status)
+    }
+
+    fun control(udn: String, action: String, seconds: Double? = null): McpResult<PlaybackStatus?> {
+        val body = when (action) {
+            "pause", "resume", "stop" -> "{}"
+
+            "seek" -> {
+                require(seconds != null && seconds.isFinite() && seconds >= 0)
+                JsonWrite.obj(mapOf("seconds" to seconds))
+            }
+
+            else -> error("Unknown renderer action")
+        }
+        val response = http.post(rendererUrl(udn, action), body, "application/json", credential.asHeader())
+        return rendererResult(action, response)
+    }
+
+    fun playbackStatus(udn: String): McpResult<PlaybackStatus?> =
+        rendererResult("status", http.get(rendererUrl(udn, "status"), credential.asHeader()))
 
     /**
      * The URL to play [assetId] from, resolved through `POST /api/v1/playback/plan`
