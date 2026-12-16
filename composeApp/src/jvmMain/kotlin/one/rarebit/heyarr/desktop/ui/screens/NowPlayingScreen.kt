@@ -74,9 +74,7 @@ class NowPlayingState {
 }
 
 /**
- * Now playing / renderers — pick a device (`list_renderers`), watch its live
- * `playback_status` (polled every 2 s while the screen is open), and drive it with
- * `control_playback`. Everything shown here is what the device reports right now;
+ * Poll and control the selected renderer by UDN. Everything shown here is live;
  * there is no history and no resume position, because heyarr cannot see either.
  */
 @Composable
@@ -106,7 +104,6 @@ fun NowPlayingScreen(session: AppSession, state: NowPlayingState, modifier: Modi
         }
     }
     ObserveSelectedStatus(session, state)
-    fun control(action: String) = controlRenderer(session, state, action, scope)
 
     Column(
         modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp),
@@ -124,16 +121,19 @@ fun NowPlayingScreen(session: AppSession, state: NowPlayingState, modifier: Modi
 
             state.rendererList!!.renderers.isEmpty() && session.cast.devices.isEmpty() -> EmptyState(
                 "No renderers found",
-                detail = "A device that is switched off is not listed — that is not the same as it not existing. " +
-                    "Switch it on and search again.",
+                detail = "Switch on the device and search again.",
                 icon = HeyarrIcons.Cast,
             )
 
             else -> DeviceTabs(session, state)
         }
         when (val selected = state.selected) {
-            is SelectedDevice.Dlna -> RendererPanel(selected.renderer, state, ::control)
+            is SelectedDevice.Dlna -> RendererPanel(selected.renderer, state) { action, seconds ->
+                scope.controlRenderer(session, state, selected.renderer, action, seconds)
+            }
+
             is SelectedDevice.Cast -> CastPanel(session, state, selected.device, scope)
+
             null -> Unit
         }
         Notice(
@@ -152,11 +152,12 @@ private fun ObserveSelectedStatus(session: AppSession, state: NowPlayingState) {
     }
     // The two paths stay separate effects, each keyed on its own half of the selection, so
     // switching between a renderer and a receiver cancels one poll and starts the other.
-    LaunchedEffect(state.selected.dlnaRenderer?.udn, session.config) {
+    LaunchedEffect(state.selected.dlnaRenderer?.udn, session.generation) {
+        state.status = null
         val renderer = state.selected.dlnaRenderer ?: return@LaunchedEffect
         val api = session.api ?: return@LaunchedEffect
         while (isActive) {
-            session.io { api.playbackStatus(renderer.name) }.onSuccess { state.status = it }
+            session.io { api.playbackStatus(renderer.udn) }.onSuccess { state.status = it }
             delay(2000)
         }
     }
@@ -259,8 +260,9 @@ private fun CastPanel(session: AppSession, state: NowPlayingState, device: CastD
 }
 
 /** The selected renderer: what it says it is doing, and the transport to drive it. */
+@Suppress("FunctionNaming") // Compose components use title case.
 @Composable
-private fun RendererPanel(r: Renderer, state: NowPlayingState, control: (String) -> Unit) {
+private fun RendererPanel(r: Renderer, state: NowPlayingState, control: (String, Double?) -> Unit) {
     Panel(r.name) {
         if (r.subtitle.isNotBlank()) {
             Text(
@@ -272,7 +274,7 @@ private fun RendererPanel(r: Renderer, state: NowPlayingState, control: (String)
         when (val s = state.status) {
             null -> Skeleton(Modifier.fillMaxWidth().height(60.dp))
 
-            is McpResult.Refused -> Notice("playback_status: ${s.message}", tone = Tokens.danger)
+            is McpResult.Refused -> Notice("${s.tool}: ${s.message}", tone = Tokens.danger)
 
             is McpResult.Ok -> {
                 val st = s.value
@@ -281,24 +283,47 @@ private fun RendererPanel(r: Renderer, state: NowPlayingState, control: (String)
                 ) {
                     Text("No status reported.", color = Tokens.textMuted)
                 } else {
-                    Transport(st, state.busy, control)
+                    Transport(st, state.busy) { control(it, null) }
+                    val duration = st.durationSeconds
+                    if (duration != null && duration > 0) {
+                        var seek by remember(r.udn, duration) { mutableStateOf<Float?>(null) }
+                        Slider(
+                            value = seek ?: st.elapsedSeconds.coerceIn(0L, duration).toFloat(),
+                            onValueChange = { seek = it },
+                            onValueChangeFinished = {
+                                seek?.let { control("seek", it.toDouble()) }
+                                seek = null
+                            },
+                            valueRange = 0f..duration.toFloat(),
+                            enabled = !state.busy,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-/** Send a transport action to the selected renderer, then read its status back. */
-private fun controlRenderer(session: AppSession, state: NowPlayingState, action: String, scope: CoroutineScope) {
-    val r = state.selected.dlnaRenderer ?: return
+/** The response includes status. A late answer belongs only to the original selection. */
+private fun CoroutineScope.controlRenderer(
+    session: AppSession,
+    state: NowPlayingState,
+    renderer: Renderer,
+    action: String,
+    seconds: Double?,
+) {
     val a = session.api ?: return
-    scope.launch {
+    val generation = session.generation
+    launch {
         state.busy = true
         try {
-            session.io {
-                a.control(r.name, action)
-            }.onSuccess { res -> if (res is McpResult.Refused) session.refused(res) }
-            session.io { a.playbackStatus(r.name) }.onSuccess { state.status = it }
+            session.io { a.control(renderer.udn, action, seconds) }.onSuccess { result ->
+                if (result is McpResult.Refused) {
+                    session.refused(result)
+                } else if (state.selected.dlnaRenderer?.udn == renderer.udn && session.generation == generation) {
+                    state.status = result
+                }
+            }
         } finally {
             state.busy = false
         }

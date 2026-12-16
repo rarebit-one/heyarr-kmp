@@ -163,7 +163,9 @@ internal class Caster(
                 if (res.clientMustStayConnected) "Keep this app open while it plays." else "You can close the app.",
             )
 
-            is CastResult.Refused -> if (force) {
+            is CastResult.Refused -> if (
+                force || session.isGuest || res.code == java.net.HttpURLConnection.HTTP_FORBIDDEN
+            ) {
                 session.refused(res)
             } else {
                 session.castRefused(res, renderer.name) { cast(assetId, force = true) }
