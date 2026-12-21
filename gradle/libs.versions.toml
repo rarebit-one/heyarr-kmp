@@ -32,8 +32,8 @@ media3 = "1.4.1"
 # Google Cast (heyarr-kmp#250): the sender framework (sessions, the Default Media Receiver, its
 # notification, lock-screen and volume-key controls) and the MediaRouteButton it plugs into.
 # 22.3.x, not 23.0.0: a fresh major line of the framework, unproven against these receivers.
-play-services-cast = "22.3.1"
-mediarouter = "1.8.1"
+play-services-cast = "23.0.0"
+mediarouter = "1.9.1"
 readium = "3.4.0"
 # The PDF reader (#162): Jetpack's PdfViewerFragment, which replaced Readium's PDFium adapter.
 # That adapter's natives were 4 KB-aligned, and every Readium with aligned ones pulls its
@@ -43,7 +43,7 @@ readium = "3.4.0"
 androidx-pdf = "1.0.0-beta01"
 # Lint. detekt 1.23.8 embeds the Kotlin 2.0.21 compiler; its own `detekt` classpath is
 # pinned to that (root build.gradle.kts), independent of the project's Kotlin.
-ktlintGradle = "15.0.0"
+ktlintGradle = "15.0.1"
 ktlint = "1.8.0"
 detekt = "1.23.8"
 detektKotlin = "2.0.21"
@@ -78,14 +78,14 @@ androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-mani
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
 
-androidx-core-ktx = { module = "androidx.core:core-ktx", version = "1.19.1" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version = "1.20.0" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version = "1.9.2" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version = "2.8.6" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version = "2.8.6" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version = "2.10.2" }
-androidx-fragment = { module = "androidx.fragment:fragment", version = "1.9.1" }
-androidx-fragment-testing = { module = "androidx.fragment:fragment-testing", version = "1.9.1" }
-androidx-fragment-testing-manifest = { module = "androidx.fragment:fragment-testing-manifest", version = "1.9.1" }
+androidx-fragment = { module = "androidx.fragment:fragment", version = "1.9.2" }
+androidx-fragment-testing = { module = "androidx.fragment:fragment-testing", version = "1.9.2" }
+androidx-fragment-testing-manifest = { module = "androidx.fragment:fragment-testing-manifest", version = "1.9.2" }
 
 androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
@@ -112,7 +112,7 @@ zxing-core = { module = "com.google.zxing:core", version = "3.5.4" }
 
 junit = { module = "junit:junit", version = "4.13.2" }
 # The real org.json for JVM unit tests (android.jar only stubs it).
-org-json = { module = "org.json:json", version = "20260814" }
+org-json = { module = "org.json:json", version = "20261213" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version = "1.2.1" }
 androidx-test-runner = { module = "androidx.test:runner", version = "1.6.2" }
 
