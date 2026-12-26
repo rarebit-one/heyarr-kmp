@@ -25,6 +25,8 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 VERSION=${1:-$(git describe --tags --always --dirty)}
+[[ "$VERSION" != */* && "$VERSION" != current && "$VERSION" != . && "$VERSION" != .. ]] ||
+    { echo "ERROR: expected a version directory name" >&2; exit 1; }
 LIB_DIR="$HOME/.local/lib/heyarr-desktop"
 DEST="$LIB_DIR/$VERSION"
 BIN_DIR="$HOME/.local/bin"
@@ -37,17 +39,30 @@ echo "building $VERSION..."
 BUILD_OUT="composeApp/build/compose/binaries/main/app/heyarr-desktop"
 [[ -d "$BUILD_OUT" ]] || { echo "ERROR: no distributable at $BUILD_OUT" >&2; exit 1; }
 
-# Copy BUILD_OUT's contents (bin/, lib/) straight into DEST — not BUILD_OUT itself.
-# Each version already gets its own directory, so nesting an extra app/heyarr-desktop/
-# inside it would just repeat that per version for no reason.
-rm -rf "$DEST"
-mkdir -p "$DEST"
+# A running app may still need its files even after a same-version reinstall.
+mkdir -p "$LIB_DIR" "$BIN_DIR" "$(dirname "$DESKTOP_FILE")"
+if [[ -e "$DEST" || -L "$DEST" ]]; then
+    DEST=$(mktemp -d "$DEST.XXXXXXXX")
+else
+    mkdir "$DEST"
+fi
+pending=
+launcher_tmp=
+desktop_tmp=
+cleanup() {
+    rm -rf "$pending" "$DEST"
+    rm -f "$launcher_tmp" "$desktop_tmp"
+}
+trap cleanup EXIT
 cp -r "$BUILD_OUT"/. "$DEST"/
+[[ -f "$DEST/bin/heyarr-desktop" && -x "$DEST/bin/heyarr-desktop" ]] ||
+    { echo "ERROR: missing executable in $DEST" >&2; exit 1; }
 
-ln -sfn "$VERSION" "$LIB_DIR/current"
-
-mkdir -p "$BIN_DIR"
-cat > "$LAUNCHER" <<'EOF'
+# Prepare each replacement on its destination filesystem for atomic renames.
+pending=$(mktemp -d "$LIB_DIR/.install.XXXXXXXX")
+ln -s -- "${DEST##*/}" "$pending/current"
+launcher_tmp=$(mktemp "$LAUNCHER.XXXXXXXX")
+cat > "$launcher_tmp" <<'EOF'
 #!/bin/sh
 # _JAVA_AWT_WM_NONREPARENTING: Hyprland / sway / dwm are non-reparenting window
 # managers; without this AWT never accepts the compositor's resize and paints
@@ -55,10 +70,10 @@ cat > "$LAUNCHER" <<'EOF'
 export _JAVA_AWT_WM_NONREPARENTING=1
 exec "$HOME/.local/lib/heyarr-desktop/current/bin/heyarr-desktop" "$@"
 EOF
-chmod +x "$LAUNCHER"
+chmod 755 "$launcher_tmp"
 
-mkdir -p "$(dirname "$DESKTOP_FILE")"
-cat > "$DESKTOP_FILE" <<EOF
+desktop_tmp=$(mktemp "$DESKTOP_FILE.XXXXXXXX")
+cat > "$desktop_tmp" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Heyarr Desktop
@@ -72,6 +87,13 @@ Keywords=heyarr;media;library;movies;series;music;books;
 StartupNotify=true
 StartupWMClass=heyarr-desktop
 EOF
+
+chmod 644 "$desktop_tmp"
+mv -fT "$launcher_tmp" "$LAUNCHER"
+mv -fT "$desktop_tmp" "$DESKTOP_FILE"
+# Disarm directory cleanup before the switch so an interrupt cannot delete current.
+DEST=
+mv -fT "$pending/current" "$LIB_DIR/current"
 
 echo "installed $VERSION -> $LIB_DIR/current"
 echo "quit and relaunch the app (via $LAUNCHER or the .desktop entry) to pick it up"
