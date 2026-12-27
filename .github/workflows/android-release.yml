@@ -146,8 +146,25 @@ jobs:
           fi
           printf 'Android APK signed with the heyarr release key and verified with apksigner.\n\n' >> notes.md
           printf 'Built from commit %s.\n' "$(git rev-parse HEAD)" >> notes.md
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${assets[@]}" --clobber
+          if published=$(gh release view "$TAG" --json assets --jq '.assets[].name'); then
+            # Check the entire set before filling gaps in a partial release.
+            existing=$(mktemp -d)
+            trap 'rm -rf "$existing"' EXIT
+            missing=()
+            for asset in "${assets[@]}"; do
+              if grep -Fxq -- "$asset" <<< "$published"; then
+                gh release download "$TAG" --pattern "$asset" --dir "$existing"
+                if ! cmp -s "$asset" "$existing/$asset"; then
+                  echo "::error::Cannot verify identical bytes for $asset on $TAG"
+                  exit 1
+                fi
+              else
+                missing+=("$asset")
+              fi
+            done
+            if (( ${#missing[@]} )); then
+              gh release upload "$TAG" "${missing[@]}"
+            fi
           else
             gh release create "$TAG" "${assets[@]}" --verify-tag --title "$TAG" --notes-file notes.md --generate-notes "${flags[@]}"
           fi
